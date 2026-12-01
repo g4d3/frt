@@ -9,10 +9,19 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav class="apps" aria-label="Tools">
+  <button type="button" data-app="frt" aria-selected="true">FRT tool</button>
+  <button type="button" data-app="watch" aria-selected="false">Outbreak watch tool</button>
+</nav>
+<section id="app-watch" class="watch" hidden>
+  <div class="watch-bar"><a id="watch-open" target="_blank" rel="noopener" hidden>Open in a new window ↗</a></div>
+  <iframe id="watch-frame" title="Outbreak watch tool" hidden></iframe>
+  <p id="watch-missing" class="empty" hidden>The outbreak watch site has not been linked yet. Put its address in <code>config.js</code> (<code>partner.url</code>).</p>
+</section>
 <header class="top">
   <div>
     <h1>Travel exposure history</h1>
-    <p>Place pin · Pick exposures · Generate summary</p>
+    <p>Fever in the returning traveller · step 1: where, when, and what were they exposed to?</p>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="trip" aria-selected="true">Trip</button>
@@ -30,10 +39,10 @@
         <label><input type="radio" name="overlay" value="malaria" checked> Malaria</label>
         <label><input type="radio" name="overlay" value="hcid"> HCIDs</label>
         <select id="hcid-pick" hidden aria-label="Which HCID"><option value="all">All (except avian flu)</option></select>
-        <label><input type="radio" name="overlay" value="outbreak"> Outbreaks</label>
         <label><input type="radio" name="overlay" value="areas"> Mapped areas</label>
         <label><input type="radio" name="overlay" value="none"> None</label>
       </span>
+      <span id="feed-status" class="hint"></span>
       <span class="hint">Click the map for each place stayed, enter the dates at the pin, then click the next place. Drag pins to adjust.</span>
     </div>
   </section>
@@ -134,6 +143,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="config.js"></script>
 <script>window.DATA_DIR = '';</script>
 <script src="engine.js"></script>
 <script src="app.js"></script>

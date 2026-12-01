@@ -481,6 +481,86 @@
     return out.length ? out : [''];
   }
 
-  return { parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
+  // ---------- API for other sites ----------
+  // FRT.load(base) fetches the data files from a deployed copy of this site and returns a db.
+  // Example: FRT.load('https://g4d3.github.io/frt/').then(db => FRT.query(db, {...}))
+  async function load(base, opts) {
+    base = base == null ? '' : String(base);
+    if (base && !base.endsWith('/')) base += '/';
+    const get = n => fetch(base + n, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.text(); });
+    const tryBoth = async n => { try { return await get(n); } catch (e) { return get('data/' + n); } };   // flat site or data/ folder
+    const files = { countries: 'countries.csv', exposures: 'exposures.csv', pathogens: 'pathogens.csv', rules: 'exposure_map.csv', alerts: 'alerts.csv', hcid: 'hcid_risk.csv' };
+    const raw = {};
+    await Promise.all(Object.keys(files).map(async k => { raw[k] = parseCSV(await tryBoth(files[k])); }));
+    raw.version = await tryBoth('version.txt').catch(() => '');
+    let geo = [];
+    try { geo = JSON.parse(await tryBoth('areas.geojson')).features.filter(f => f.geometry && f.properties && f.properties.id); } catch (e) { /* areas optional */ }
+    raw.areas = geo.map(f => f.properties);
+    const db = buildDB(raw); db.geo = geo;
+    return db;
+  }
+  function pipRing(x, y, R) { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, yi] = R[i], [xj, yj] = R[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+  function areasAt(db, lat, lng) {
+    return (db.geo || []).filter(f => {
+      const g = f.geometry, P = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      return P.some(p => pipRing(lng, lat, p[0]) && !p.slice(1).some(h => pipRing(lng, lat, h)));
+    }).map(f => ({ id: f.properties.id, name: f.properties.name, tags: String(f.properties.tags || '').split(';').map(t => t.trim()).filter(Boolean) }));
+  }
+  // One stay -> plain JSON-friendly result. q = {country: ISO3, lat?, lng?, exposures?: [ids], arrive?, depart?, onset?, today?}
+  function query(db, q) {
+    const iso = String(q.country || q.iso3 || '').toUpperCase();
+    const hasPin = q.lat != null && q.lng != null;
+    const stop = { id: 1, iso3: iso, place: q.place || '', lat: hasPin ? +q.lat : null, lng: hasPin ? +q.lng : null,
+      areas: hasPin ? areasAt(db, +q.lat, +q.lng) : [], arrive: q.arrive || '', depart: q.depart || '', exposures: q.exposures || [] };
+    const today = q.today || new Date().toISOString().slice(0, 10);
+    const r = analyse(db, { onset: q.onset || '', stops: [stop] }, today).stops[0];
+    const c = db.byIso[iso];
+    if (!c) return { error: 'unknown country ' + iso, version: db.version };
+    const seen = {};
+    r.groups.forEach(g => g.items.forEach(x => {
+      const e = seen[x.p.id] || (seen[x.p.id] = { id: x.p.id, name: x.p.name, group: x.p.group, hcid: !!x.p.hcid,
+        incubation: { min_days: x.p.min, max_days: x.p.max, text: x.p.incubation_text }, timing: x.t.status, area_not_assessed: !!x.dep, exposures: [] });
+      const ex = g.exp && (g.exp.id || g.exp); if (ex && typeof ex === 'string' && !e.exposures.includes(ex)) e.exposures.push(ex);
+      if (!x.dep) e.area_not_assessed = false;
+    }));
+    return {
+      version: db.version, country: { iso3: c.iso3, name: c.name }, pin_areas: stop.areas.map(a => a.name),
+      possible: Object.values(seen),
+      not_at_this_pin: Array.from(new Set(r.excluded.map(x => x.pathogen))).map(id => ({ id, name: (db.pathogens[id] || {}).name || id })),
+      hcid: r.hcid.map(h => ({ id: h.p.id, name: h.p.name, ukhsa_category: h.country ? h.country.category : '', last_reported: h.country ? h.country.last_reported : '',
+        areas: h.areas.map(a => ({ name: a.name, pin_inside: a.inside })), window: h.win.state })),
+      alerts: r.alerts.map(a => ({ title: a.title, detail: a.detail, pathogen: a.pathogen || '', date_checked: a.date_checked, source_url: a.source_url }))
+    };
+  }
+  // Every country -> exposure -> pathogens (for building a lookup on another site)
+  function table(db) {
+    const out = [];
+    db.countries.forEach(c => db.exposures.forEach(e => rulesFor(db, c.iso3, e.id).forEach(m => {
+      const p = db.pathogens[m.pathogen] || {};
+      out.push({ iso3: c.iso3, country: c.name, exposure: e.id, pathogen: p.id, name: p.name, inc_min_days: p.min, inc_max_days: p.max, part_of_country_only: !!m.dep });
+    })));
+    return out;
+  }
+  // Live outbreak feed (partner API) -> alerts.csv / hcid_risk.csv style rows. See API.md for the expected JSON.
+  function feedRows(db, json, label) {
+    const items = Array.isArray(json) ? json : (json.outbreaks || json.items || json.data || []);
+    const alerts = [], hcid = [], skipped = [];
+    const findPath = v => { if (!v) return ''; const k = lc(v); if (db.pathogens[k]) return k;
+      const hit = Object.values(db.pathogens).find(p => lc(p.name).startsWith(k) || lc(p.name).includes(k)); return hit ? hit.id : ''; };
+    const findIso = v => { if (!v) return ''; const u = String(v).toUpperCase(); if (db.byIso[u]) return u; const c = db.byName[lc(v)]; return c ? c.iso3 : ''; };
+    items.forEach(it => {
+      const iso = findIso(it.iso3 || it.country || it.country_code);
+      const pid = findPath(it.pathogen || it.disease);
+      if (!iso) { skipped.push(it); return; }
+      const date = String(it.date || it.updated || it.reported || '').slice(0, 10);
+      alerts.push({ where: iso, pathogen: pid, title: it.title || ((db.pathogens[pid] || {}).name || it.disease || 'Outbreak') + ' – ' + (db.byIso[iso].name),
+        detail: [String(it.detail || it.summary || '').trim(), `[${label}]`].filter(Boolean).join(' '), date_checked: date, review_by: it.review_by || '', source_url: it.url || it.source_url || '' });
+      if (pid && db.pathogens[pid].hcid) hcid.push({ country: iso, area: '', hcid: pid, category: 'a', category_text: 'Current outbreak (' + label + ')',
+        last_reported: date, show: 'yes', notes: it.title || '', source: label, checked: date });
+    });
+    return { alerts, hcid, skipped };
+  }
+
+  return { load, query, table, areasAt, feedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
     dayNum, sortStops, links, slug, TIMING_LABEL };
 })());

@@ -131,7 +131,7 @@ th{background:var(--teal-2);position:sticky;top:0}
   fieldset{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.stop{transition:none}}
-@media print{.top,.mapwrap,.btns,.sticky-go{display:none}.layout{display:block}#report{border:0}}
+@media print{.apps,.top,.mapwrap,.btns,.sticky-go{display:none}.layout{display:block}#report{border:0}}
 
 .overlay{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:600}
 .overlay label{font-weight:400;white-space:nowrap}
@@ -159,3 +159,15 @@ th{background:var(--teal-2);position:sticky;top:0}
 .leaflet-tooltip.pinlabel{padding:2px 6px;font-size:11px;line-height:1.25;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .pinform select,.pinform input{min-height:34px}
 .pinform .pf-btns button{min-height:32px}
+
+/* two big tool tabs */
+.apps{display:flex;background:#0b3f42}
+.apps button{flex:1;min-height:52px;border:0;border-radius:0;background:transparent;color:#cfe6e7;font-size:18px;font-weight:700;letter-spacing:.2px;cursor:pointer}
+.apps button[aria-selected="true"]{background:var(--teal);color:#fff}
+.apps button:hover{color:#fff}
+body.embedded .apps{display:none}
+.watch{flex:1;display:flex;flex-direction:column;min-height:0}
+.watch-bar{padding:6px 12px;text-align:right;font-size:14px;background:var(--paper);border-bottom:1px solid var(--line)}
+.watch iframe{flex:1;width:100%;border:0;min-height:70vh}
+[hidden]{display:none !important}
+#feed-status.warn{color:#a3201a;font-weight:600}

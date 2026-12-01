@@ -42,12 +42,58 @@
       raw.areas = areaFeatures.map(f => f.properties);
     } catch (e) { console.warn('areas.geojson not loaded', e); raw.areas = []; }
     db = FRT.buildDB(raw);
+    await addFeed(raw);
     buildCountryOptions();
+    initApps();
     bindGlobal();
     initMap();
     setStep(1);
     renderAll();
     renderData();
+  }
+
+  // ---------- live outbreak feed from the partner site (config.js) ----------
+  const CFG = window.FRT_CONFIG || {};
+  async function addFeed(raw) {
+    const el = $('#feed-status'); const url = CFG.outbreakFeed;
+    if (!url) { if (el) el.textContent = 'Outbreaks: local list (alerts.csv)'; return; }
+    const label = (CFG.partner && CFG.partner.name) || 'Outbreak watch';
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), CFG.feedTimeoutMs || 6000);
+      const json = await fetch(url, { signal: ctl.signal, cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      clearTimeout(t);
+      const rows = typeof CFG.mapFeed === 'function' ? CFG.mapFeed(json, db) : FRT.feedRows(db, json, label);
+      raw.alerts = raw.alerts.concat(rows.alerts || []);
+      raw.hcid = raw.hcid.concat(rows.hcid || []);
+      db = FRT.buildDB(raw);
+      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: json.updated || '' };
+      if (el) el.textContent = `Outbreaks: live from ${label}${db.feed.updated ? ' (updated ' + String(db.feed.updated).slice(0, 16).replace('T', ' ') + ')' : ''} + local list`;
+    } catch (e) {
+      console.warn('outbreak feed failed', e);
+      if (el) { el.textContent = `Outbreaks: ${label} feed unavailable – using local list`; el.classList.add('warn'); }
+    }
+  }
+
+  // ---------- the two big tabs: this tool / partner tool ----------
+  function initApps() {
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('embed') === '1') document.body.classList.add('embedded');      // shown inside the partner's site
+    const p = CFG.partner || {};
+    if (p.name) $('[data-app="watch"]').textContent = p.name;
+    $$('.apps [data-app]').forEach(b => b.addEventListener('click', () => showApp(b.dataset.app)));
+    if (qs.get('app') === 'watch') showApp('watch');
+  }
+  function showApp(name) {
+    $$('.apps [data-app]').forEach(b => b.setAttribute('aria-selected', b.dataset.app === name));
+    const watch = name === 'watch';
+    $('#app-watch').hidden = !watch;
+    $('header.top').hidden = watch; $('main.layout').hidden = watch;
+    if (watch) {
+      const p = CFG.partner || {}, fr = $('#watch-frame');
+      $('#watch-missing').hidden = !!p.url; fr.hidden = !p.url || p.embed === false;
+      if (p.url) { $('#watch-open').href = p.url; $('#watch-open').hidden = false; }
+      if (p.url && p.embed !== false && !fr.src) fr.src = p.url + (p.url.includes('?') ? '&' : '?') + 'embed=1';
+    } else if (map && map.invalidateSize) setTimeout(() => map.invalidateSize(), 50);
   }
 
   function buildCountryOptions() {
@@ -132,10 +178,6 @@
         .map(h => (db.pathogens[h.hcid] ? db.pathogens[h.hcid].name.split(' – ')[0].split(' (')[0] : h.hcid) + (h.area ? ' (area)' : ''))));
       return `<b>${esc(c.name)}</b>` + (names.length ? '<br>' + names.map(esc).join('<br>') : '<br>No HCIDs listed');
     }
-    if (m === 'outbreak') {
-      const al = FRT.alertsFor(db, c.iso3, todayISO());
-      return `<b>${esc(c.name)}</b>` + (al.length ? '<br>' + al.map(a => esc(a.title)).join('<br>') : '');
-    }
     return esc(c.name);
   }
   function featureCountry(f) {
@@ -143,25 +185,17 @@
     const n = (f.properties && f.properties.name || '').toLowerCase();
     return db.byName[n] || null;
   }
-  // ---------- map overlays: malaria (default) | hcid | outbreak | areas | none ----------
+  // ---------- map overlays: malaria (default) | hcid | areas | none ----------
   const HCID_NOT_SHADED = ['avian_flu'];   // listed by UKHSA in most countries, so shading it hides everything else
   const overlay = () => { const r = document.querySelector('input[name="overlay"]:checked'); return r ? r.value : 'malaria'; };
   const isMalariaArea = p => /malaria/.test(String(p.tags || '') + ' ' + p.id);
   const hcidPick = () => { const el = $('#hcid-pick'); return el ? el.value : 'all'; };
   const hcidRowOn = h => h.show && (hcidPick() === 'all' ? !HCID_NOT_SHADED.includes(h.hcid) : h.hcid === hcidPick());
   const hcidAreaIds = (all) => new Set(db.hcid.filter(h => h.area && (all ? h.show : hcidRowOn(h))).map(h => h.area));
-  function outbreakAreaIds() {
-    const ids = new Set(), today = todayISO();
-    db.hcid.filter(h => h.show && h.area).forEach(h => {
-      if (FRT.alertsFor(db, h.country, today).some(a => a.pathogen === h.hcid)) ids.add(h.area);
-    });
-    return ids;
-  }
   function areaFilter() {
     const m = overlay();
     if (m === 'malaria') return p => isMalariaArea(p);
     if (m === 'hcid') { const ids = hcidAreaIds(false); return p => ids.has(p.id); }
-    if (m === 'outbreak') { const ids = outbreakAreaIds(); return p => ids.has(p.id); }
     if (m === 'areas') { const ids = hcidAreaIds(true); return p => !isMalariaArea(p) && !ids.has(p.id); }
     return () => false;
   }
@@ -171,7 +205,7 @@
     if (t.includes('malaria_cdc_rural')) return { color: '#7b3f86', weight: 1, fillColor: '#a466ae', fillOpacity: 0.3 };
     if (t.includes('malaria_cdc_avoid')) return { color: '#c56a12', weight: 1, fillColor: '#f0a04b', fillOpacity: 0.3 };
     if (m === 'malaria') return { color: '#c56a12', weight: 1.5, dashArray: '5 4', fillColor: '#f0a04b', fillOpacity: 0.2 };
-    if (m === 'hcid' || m === 'outbreak') return { color: '#7a1f5c', weight: 1.5, dashArray: '5 4', fillColor: '#7a1f5c', fillOpacity: 0.18 };
+    if (m === 'hcid') return { color: '#7a1f5c', weight: 1.5, dashArray: '5 4', fillColor: '#7a1f5c', fillOpacity: 0.18 };
     return { color: '#5a3d99', weight: 1.5, dashArray: '5 4', fillColor: '#5a3d99', fillOpacity: 0.1 };
   }
   function drawAreas() {
@@ -194,10 +228,6 @@
       const rows = (db.hcidBy[c.iso3] || []).filter(hcidRowOn);
       if (rows.some(h => !h.area)) { fill = '#7a1f5c'; op = 0.28; }
       else if (rows.length) { fill = '#7a1f5c'; op = 0.08; }
-    } else if (c && m === 'outbreak') {
-      const al = FRT.alertsFor(db, c.iso3, todayISO());
-      if (al.some(a => a.pathogen)) { fill = '#b8322a'; op = 0.3; color = '#8a0f12'; weight = 2; dash = '4 3'; }
-      else if (al.length) { fill = '#2f6fb0'; op = 0.25; }
     }
     return { color, weight, fillColor: fill, fillOpacity: op, dashArray: dash };
   }
@@ -213,11 +243,6 @@
       '<div><i style="background:#7a1f5c;opacity:.5"></i>Country with an HCID listed</div>' +
       '<div><i class="area" style="border-color:#7a1f5c;background:#efdbe7"></i>Named HCID area</div>' +
       '<small>Where UKHSA lists an HCID – not a risk level. Pick one HCID in the list above the map; hover a country to see all its HCIDs. "All" leaves out avian influenza (listed in most countries; still in the report).</small>',
-    outbreak: '<b>Current outbreaks</b>' +
-      '<div><i class="dash" style="background:#e8b4b1"></i>Outbreak alert (pathogen)</div>' +
-      '<div><i style="background:#2f6fb0;opacity:.45"></i>Information note</div>' +
-      '<div><i class="area" style="border-color:#7a1f5c;background:#efdbe7"></i>Outbreak area</div>' +
-      '<small>From alerts.csv – check dates on the Data tab.</small>',
     areas: '<b>Other mapped risk areas</b>' +
       '<div><i class="area"></i>e.g. valley fever, Lyme, leishmaniasis</div>' +
       '<small>Rough outlines – hover for the name.</small>',
