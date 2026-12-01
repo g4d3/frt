@@ -80,3 +80,16 @@ Each item becomes:
 The disease is matched to the tool's pathogen list by id or by the start of the name. Items for unknown countries are skipped. If the partner's JSON looks different, a `mapFeed(json, db)` function in `config.js` can translate it. If the feed can't be reached within 6 seconds, the tool uses its local `alerts.csv` and `hcid_risk.csv` and says so under the map.
 
 The partner's server must allow cross-site requests (`Access-Control-Allow-Origin: *` or `https://g4d3.github.io`), or the browser will block the fetch.
+
+## 5. For Outbreak Watch (https://outbreak-watch.github.io/): three small changes
+
+1. **Publish the snapshot as a file.** The page currently has `SNAPSHOT` written into index.html between `/*OUTBREAKS-START*/` and `/*OUTBREAKS-END*/`. The scheduled job that rebuilds it could also save the same object as plain JSON (quoted keys) to `https://outbreak-watch.github.io/snapshot.json`. The FRT tool already understands that shape: `asOf` and `events[]` with `title`, `hcid`, `status`, `start`, `end`, `countries[]`, `fig`, `src[{u,t}]`, `sporadic` and `unverified`.
+   - Events with `status: "ended"` or `endemic: true` are skipped.
+   - `countries` can be English names or ISO3 codes.
+   - The disease is read from the title text before the first comma, e.g. "Ebola disease (Bundibugyo)". An HCID row is added only when `hcid` is true.
+   - GitHub Pages already allows other sites to read the file, so nothing else is needed.
+2. **Hide your tool tabs when embedded.** When the page is opened with `?embed=1`, hide your own top tab bar. The FRT tool shows Outbreak Watch inside its "Outbreak watch tool" tab using that address.
+3. **Add the FRT tab on your side**, with the Outbreak watch tab first:
+   ```html
+   <iframe src="https://g4d3.github.io/frt/?embed=1" title="FRT tool" style="width:100%;height:90vh;border:0" loading="lazy"></iframe>
+   ```

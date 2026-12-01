@@ -543,19 +543,35 @@
   }
   // Live outbreak feed (partner API) -> alerts.csv / hcid_risk.csv style rows. See API.md for the expected JSON.
   function feedRows(db, json, label) {
-    const items = Array.isArray(json) ? json : (json.outbreaks || json.items || json.data || []);
-    const alerts = [], hcid = [], skipped = [];
+    let items = Array.isArray(json) ? json : (json.outbreaks || json.items || json.data || []);
+    // Outbreak Watch "SNAPSHOT" shape: {asOf, events:[{id,title,hcid,status,start,end,countries[],fig,points[],src:[{u,t}]}]}
+    if (!Array.isArray(json) && Array.isArray(json.events)) {
+      items = [];
+      json.events.filter(e => e && e.status !== 'ended' && !e.endemic).forEach(e => (e.countries || []).forEach(c => items.push({
+        country: typeof c === 'string' ? c : (c.iso3 || c.iso || c.name || ''),
+        disease: String(e.title || '').split(',')[0], title: e.title,
+        detail: [e.fig, e.sporadic ? 'sporadic' : '', e.unverified ? 'unverified' : ''].filter(Boolean).join('; '),
+        date: e.end || json.asOf || e.start || '', url: (e.src && e.src[0] && e.src[0].u) || '', hcidFlag: e.hcid
+      })));
+    }
+    const alerts = [], hcid = [], skipped = [], dedupe = new Set();
     const findPath = v => { if (!v) return ''; const k = lc(v); if (db.pathogens[k]) return k;
-      const hit = Object.values(db.pathogens).find(p => lc(p.name).startsWith(k) || lc(p.name).includes(k)); return hit ? hit.id : ''; };
+      const P = Object.values(db.pathogens);
+      const hit = P.find(p => lc(p.name).startsWith(k) || lc(p.name).includes(k)) ||
+        P.find(p => { const base = lc(p.name).split(' (')[0].split(' – ')[0]; return base.length > 3 && k.includes(base); });
+      return hit ? hit.id : ''; };
     const findIso = v => { if (!v) return ''; const u = String(v).toUpperCase(); if (db.byIso[u]) return u; const c = db.byName[lc(v)]; return c ? c.iso3 : ''; };
     items.forEach(it => {
       const iso = findIso(it.iso3 || it.country || it.country_code);
       const pid = findPath(it.pathogen || it.disease);
       if (!iso) { skipped.push(it); return; }
       const date = String(it.date || it.updated || it.reported || '').slice(0, 10);
-      alerts.push({ where: iso, pathogen: pid, title: it.title || ((db.pathogens[pid] || {}).name || it.disease || 'Outbreak') + ' – ' + (db.byIso[iso].name),
+      const key = iso + '|' + (it.title || pid); if (dedupe.has(key)) return; dedupe.add(key);
+      // an event the partner marks as not an HCID (e.g. H9N2) must not switch on the HCID listing
+      const apid = (pid && db.pathogens[pid].hcid && it.hcidFlag === false) ? '' : pid;
+      alerts.push({ where: iso, pathogen: apid, title: it.title || ((db.pathogens[pid] || {}).name || it.disease || 'Outbreak') + ' – ' + (db.byIso[iso].name),
         detail: [String(it.detail || it.summary || '').trim(), `[${label}]`].filter(Boolean).join(' '), date_checked: date, review_by: it.review_by || '', source_url: it.url || it.source_url || '' });
-      if (pid && db.pathogens[pid].hcid) hcid.push({ country: iso, area: '', hcid: pid, category: 'a', category_text: 'Current outbreak (' + label + ')',
+      if (pid && db.pathogens[pid].hcid && it.hcidFlag !== false) hcid.push({ country: iso, area: '', hcid: pid, category: 'a', category_text: 'Current outbreak (' + label + ')',
         last_reported: date, show: 'yes', notes: it.title || '', source: label, checked: date });
     });
     return { alerts, hcid, skipped };

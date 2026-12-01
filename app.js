@@ -66,7 +66,7 @@
       raw.alerts = raw.alerts.concat(rows.alerts || []);
       raw.hcid = raw.hcid.concat(rows.hcid || []);
       db = FRT.buildDB(raw);
-      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: json.updated || '' };
+      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: json.updated || json.asOf || '' };
       if (el) el.textContent = `Outbreaks: live from ${label}${db.feed.updated ? ' (updated ' + String(db.feed.updated).slice(0, 16).replace('T', ' ') + ')' : ''} + local list`;
     } catch (e) {
       console.warn('outbreak feed failed', e);
