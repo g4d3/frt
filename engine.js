@@ -155,7 +155,9 @@
       } else e.country = h;
     });
     const expFor = pid => Array.from(new Set(db.rules.filter(r => r.pathogen === pid && r.exposure !== 'any').map(r => r.exposure)));
-    const D = dayNum(s.depart) ?? dayNum(s.arrive), O = dayNum(onset), T = dayNum(today);
+    // previous travel: use the last day of the last month (the earliest it could have ended)
+    const monthEnd = ym => { const m = /^(\d{4})-(\d{2})/.exec(ym || ''); return m ? new Date(Date.UTC(+m[1], +m[2], 0)).toISOString().slice(0, 10) : ''; };
+    const D = s.previous ? dayNum(monthEnd(s.prevTo || s.prevFrom)) : (dayNum(s.depart) ?? dayNum(s.arrive)), O = dayNum(onset), T = dayNum(today);
     return Object.values(by).map(e => {
       const w = e.p.window || 21; let win;
       if (D == null) win = { state: 'nodates', text: 'add dates to apply the ' + w + '-day window' };
@@ -196,17 +198,17 @@
 
   // ---------- Analysis ----------
   function analyse(db, trip, today) {
-    const stops = sortStops(trip.stops);
+    const stops = sortStops(trip.stops), labels = stopLabels(stops);
     const summary = {}; const hcid = [];
     const out = stops.map((s, i) => {
       const c = db.byIso[s.iso3];
-      const res = { n: i + 1, stop: s, country: c, alerts: c ? alertsFor(db, s.iso3, today) : [], groups: [], excluded: [], hcid: [] };
+      const res = { n: labels[i], previous: !!s.previous, stop: s, country: c, alerts: c ? alertsFor(db, s.iso3, today) : [], groups: [], excluded: [], hcid: [] };
       if (!c) return res;
       res.pin = s.lat != null && s.lng != null;
       res.areas = (s.areas || []).map(a => a.name);
       res.excluded = excludedFor(db, s);
       res.hcid = hcidFor(db, s, trip.onset, today);
-      res.hcid.forEach(h => { if (h.win.state === 'in') hcid.push({ p: h.p, n: i + 1, country: c.name }); });
+      res.hcid.forEach(h => { if (h.win.state === 'in') hcid.push({ p: h.p, n: labels[i], country: c.name }); });
       const add = (label, exp, items) => {
         const seen = {};
         items.forEach(it => {
@@ -247,8 +249,19 @@
     return { stops: out, summary: sumList, hcid };
   }
 
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtMonth(ym) { const m = /^(\d{4})-(\d{2})/.exec(ym || ''); return m ? `${MONTHS[+m[2] - 1]} ${m[1]}` : '?'; }
+  // "P1, P2…" for previous travel, "1, 2…" for the current trip
+  function stopLabels(sorted) { let p = 0, c = 0; return sorted.map(s => s.previous ? 'P' + (++p) : String(++c)); }
+  function stopDates(s, arrow) {
+    if (s.previous) return fmtMonth(s.prevFrom) + (s.prevTo && s.prevTo !== s.prevFrom ? ' to ' + fmtMonth(s.prevTo) : '');
+    return `${s.arrive || '?'}${arrow || ' to '}${s.depart || '?'}`;
+  }
+  // Previous travel (month/year only) comes first, in date order, then the current trip.
   function sortStops(stops) {
     return stops.slice().sort((a, b) => {
+      if (!!a.previous !== !!b.previous) return a.previous ? -1 : 1;
+      if (a.previous) { const x = a.prevFrom || '9999', y = b.prevFrom || '9999'; return x < y ? -1 : x > y ? 1 : 0; }
       const x = dayNum(a.arrive), y = dayNum(b.arrive);
       if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return x - y;
     });
@@ -283,26 +296,29 @@
     push('');
     push(`Fever onset: ${trip.onset || 'not recorded'}   Returned to UK: ${trip.returned || 'not recorded'}`);
     if (trip.notes) wrap('Notes: ' + trip.notes, 0).forEach(push);
-    // 1. itinerary: places, dates, coordinates, activities
-    push('');
-    push('ITINERARY');
-    result.stops.forEach(r => {
+    // 1. itinerary: places, dates, coordinates, activities (previous travel first)
+    const itin = r => {
       const s = r.stop, c = r.country;
       const where = `${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}`;
       const xy = s.lat != null ? ` (${(+s.lat).toFixed(3)}, ${(+s.lng).toFixed(3)})` : ' (no map pin)';
-      wrap(`${r.n}. ${s.arrive || '?'} to ${s.depart || '?'}  ${where}${xy}`, 0).forEach((ln, i) => push(i ? '   ' + ln : ln));
+      wrap(`${r.n}. ${stopDates(s)}  ${where}${xy}`, 0).forEach((ln, i) => push(i ? '   ' + ln : ln));
       const acts = (s.exposures || []).filter(id => id !== 'any').map(expLab);
       wrap('Activities: ' + (acts.length ? acts.join('; ') : 'none recorded'), 3).forEach(push);
       if (s.other) wrap('Other: ' + s.other, 3).forEach(push);
-    });
+    };
+    const prev = result.stops.filter(r => r.previous), cur = result.stops.filter(r => !r.previous);
+    if (prev.length) { push(''); push('PREVIOUS TRAVEL'); prev.forEach(itin); }
+    push('');
+    push(prev.length ? 'ITINERARY – THIS TRIP' : 'ITINERARY');
+    cur.forEach(itin);
     // 2. detailed itinerary: possible pathogens and incubation periods
     push('');
     push('DETAILED ITINERARY – POSSIBLE PATHOGENS (INCUBATION)');
-    result.stops.forEach(r => {
+    prev.concat(cur).forEach(r => {
       const s = r.stop, c = r.country;
-      const ago = (trip.onset && s.depart) ? ` (left ${dayNum(trip.onset) - dayNum(s.depart)} d before onset)` : '';
+      const ago = (!s.previous && trip.onset && s.depart) ? ` (left ${dayNum(trip.onset) - dayNum(s.depart)} d before onset)` : '';
       push('');
-      push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${s.arrive || '?'} to ${s.depart || '?'}${ago}`);
+      push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${stopDates(s)}${s.previous ? ' (previous travel)' : ''}${ago}`);
       if (!c) return;
       r.alerts.forEach(a => wrap('Current outbreak: ' + a.title, 3).forEach(push));
       if (r.hcid.length) {
@@ -358,7 +374,7 @@
     result.stops.forEach(r => {
       const s = r.stop;
       const ago = (trip.onset && s.depart) ? `  (left ${dayNum(trip.onset) - dayNum(s.depart)} d before onset)` : '';
-      push(`   ${r.n}. ${(r.country ? r.country.name : 'Country not set')}${s.place ? ' – ' + s.place : ''}: ${s.arrive || '?'} → ${s.depart || '?'}${ago}`);
+      push(`   ${r.n}. ${(r.country ? r.country.name : 'Country not set')}${s.place ? ' – ' + s.place : ''}: ${stopDates(s, ' → ')}${s.previous ? ' (previous travel)' : ''}${ago}`);
     });
     if (trip.notes) { push(''); push('GENERAL NOTES'); wrap(trip.notes, 2).forEach(push); }
     push('');
@@ -394,7 +410,7 @@
       push(`STOP ${r.n}: ${r.country ? r.country.name + ' (' + r.country.iso3 + ')' : 'COUNTRY NOT SET'}${s.place ? ' – ' + s.place : ''}`);
       push(sub);
       if (s.lat != null) push(`  Map pin:   ${(+s.lat).toFixed(3)}, ${(+s.lng).toFixed(3)}`);
-      push(`  Dates:     ${s.arrive || '?'} to ${s.depart || '?'}${stayLen(s)}`);
+      push(`  Dates:     ${s.previous ? stopDates(s) + ' (previous travel)' : (s.arrive || '?') + ' to ' + (s.depart || '?') + stayLen(s)}`);
       if (r.country && r.pin && (r.areas.length || r.country.areaTags.length)) {
         wrap('Mapped risk areas at pin: ' + (r.areas.length ? r.areas.join('; ') : 'none (outside all mapped areas)'), 2).forEach(push);
       } else if (r.country && r.country.areaTags.length) {
@@ -577,6 +593,6 @@
     return { alerts, hcid, skipped };
   }
 
-  return { load, query, table, areasAt, feedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
+  return { stopLabels, stopDates, fmtMonth, load, query, table, areasAt, feedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
     dayNum, sortStops, links, slug, TIMING_LABEL };
 })());

@@ -21,7 +21,7 @@
 <header class="top">
   <div>
     <h1>Travel exposure history</h1>
-    <p>Place pin on the map · enter dates · select exposures · generate report </p>
+    <p>Place pin on the map · enter dates · select exposures · generate report</p>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="trip" aria-selected="true">Trip</button>
@@ -43,6 +43,7 @@
         <label><input type="radio" name="overlay" value="none"> None</label>
       </span>
       <span id="feed-status" class="hint"></span>
+      <span class="hint">Click the map for each place stayed, enter the dates at the pin, then click the next place. Drag pins to adjust.</span>
     </div>
   </section>
 
@@ -68,7 +69,7 @@
       </div>
       <div id="stops"></div>
       <div id="empty" class="empty">
-        <p><strong></p>
+        <p><strong>Click the map where the traveller stayed.</strong> A box opens at the pin: enter the dates, press <em>Done</em>, then click the next place. When the route is complete, go to <em>2 · Exposures</em>. Add a separate pin for a notable day trip (a lake, a cave, a game park).</p>
       </div>
       <div class="sticky-go"><button id="go-exp">Next: exposures →</button><button id="go-report" hidden>View report →</button></div>
     </div>
@@ -96,11 +97,11 @@
     <!-- ABOUT -->
     <div class="tab" id="tab-about" hidden>
       <h2>What this does</h2>
-      <p>It records where and when a febrile traveller stayed and what they were exposed to, then lists the infections that are possible for those places and exposures, with incubation periods checked against the fever-onset date. It deliberately ignores symptoms</p>
+      <p>It records where and when a febrile traveller stayed and what they were exposed to, then lists the infections that are possible for those places and exposures, with incubation periods checked against the fever-onset date. It deliberately ignores symptoms.</p>
       <h2>Limits</h2>
       <ul>
         <li>Geography is country-level, except where a <em>mapped risk area</em> has been drawn (choose <em>Mapped areas</em> above the map: e.g. valley fever in the south-west USA, malaria in Kruger or the Thai border provinces). In those countries a pin outside the area does not pick up that risk, and the report lists it under "Not at this pin". The outlines are rough: always check the area visited on NaTHNaC or the CDC maps.</li>
-        <li>It is not a substitute for the ACDP VHF risk assessment, local guidance or specialist advice. Imported Fever Service:</li>
+        <li>It is not a substitute for the ACDP VHF risk assessment, local guidance or specialist advice.</li>
       </ul>
       <h2>Sources</h2>
       <ul class="refs">
@@ -124,9 +125,14 @@
       <button class="icon danger" data-act="del" title="Remove stop" aria-label="Remove stop">✕</button>
     </header>
     <label>Place / area <small>(town, park, lake…)</small><input data-f="place" autocomplete="off"></label>
-    <div class="grid2">
+    <label class="prev-l"><input type="checkbox" data-f="previous"> Previous travel <small>(month &amp; year only)</small></label>
+    <div class="grid2 dates-exact">
       <label>Arrived<input type="date" data-f="arrive"></label>
       <label>Left<input type="date" data-f="depart"></label>
+    </div>
+    <div class="grid2 dates-month">
+      <label>From (month)<input type="month" data-f="prevFrom"></label>
+      <label>To <small>(optional)</small><input type="month" data-f="prevTo"></label>
     </div>
     <div class="alerts"></div>
     <details class="exp" open>

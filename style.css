@@ -171,3 +171,14 @@ body.embedded .apps{display:none}
 .watch iframe{flex:1;width:100%;border:0;min-height:70vh}
 [hidden]{display:none !important}
 #feed-status.warn{color:#a3201a;font-weight:600}
+
+/* previous travel: month & year only */
+.pinform .pf-months,.stop .dates-month{display:none}
+.pinform.is-prev .pf-months,.stop.is-prev .dates-month{display:grid}
+.pinform.is-prev .pf-dates:not(.pf-months),.stop.is-prev .dates-exact{display:none}
+.pinform .pf-prev,.stop .prev-l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400}
+.pinform .pf-prev input,.stop .prev-l input{width:auto;min-height:0;margin:0}
+.stop.is-prev{border-left:4px solid #8a8f98}
+.pin.prev span{background:#6b7280 !important}
+.pin.prev b{font-size:11px}
+.stop.is-prev .num{background:#6b7280}

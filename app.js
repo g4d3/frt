@@ -307,7 +307,7 @@
   function addStop(latlng) {
     const s = { id: nextId++, lat: latlng ? latlng.lat : null, lng: latlng ? latlng.lng : null,
       iso3: latlng ? detect(latlng.lat, latlng.lng) : '', areas: latlng ? areasAt(latlng.lat, latlng.lng) : [], place: '', arrive: '', depart: '', exposures: [], other: '', manualCountry: false };
-    const prev = FRT.sortStops(state.stops).slice(-1)[0];
+    const prev = FRT.sortStops(state.stops).filter(x => !x.previous).slice(-1)[0];
     if (prev && prev.depart) s.arrive = prev.depart; // sensible default: next leg starts where the last ended
     state.stops.push(s);
     renderAll();
@@ -320,19 +320,38 @@
 
   // ---------- pop-up form at the pin: country, place, dates ----------
   const shortDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '?';
-  function stopNum(s) { return FRT.sortStops(state.stops).indexOf(s) + 1; }
+  function stopNum(s) { const sorted = FRT.sortStops(state.stops); return FRT.stopLabels(sorted)[sorted.indexOf(s)]; }
+  // Previous travel keeps month and year only: switching it on drops the exact dates (and back)
+  function setPrevious(s, on) {
+    s.previous = !!on;
+    if (on) { if (s.arrive && !s.prevFrom) s.prevFrom = s.arrive.slice(0, 7); if (s.depart && !s.prevTo) s.prevTo = s.depart.slice(0, 7); s.arrive = ''; s.depart = ''; }
+    else { s.prevFrom = ''; s.prevTo = ''; }
+  }
   function openPinForm(s) {
     const m = markers[s.id]; if (!m || !m.bindPopup) return;
     const f = document.createElement('form');
     f.className = 'pinform';
     f.innerHTML = `<div class="pf-head"><span class="pf-num">${stopNum(s)}</span><select data-pf="iso3" aria-label="Country">${countryOpts}</select></div>
       <input data-pf="place" placeholder="Place (town, park, lake…) – optional" autocomplete="off">
+      <label class="pf-prev"><input type="checkbox" data-pf="previous"> Previous travel <small>(month &amp; year only)</small></label>
       <div class="pf-dates"><label>Arrived<input type="date" data-pf="arrive"></label><label>Left<input type="date" data-pf="depart"></label></div>
+      <div class="pf-dates pf-months"><label>From (month)<input type="month" data-pf="prevFrom"></label><label>To <small>(optional)</small><input type="month" data-pf="prevTo"></label></div>
       <div class="pf-btns"><button type="submit">Done – click next place</button><button type="button" class="ghost danger" data-pf-del>Remove</button></div>`;
-    ['iso3', 'place', 'arrive', 'depart'].forEach(k => { $(`[data-pf="${k}"]`, f).value = s[k] || ''; });
+    ['iso3', 'place', 'arrive', 'depart', 'prevFrom', 'prevTo'].forEach(k => { $(`[data-pf="${k}"]`, f).value = s[k] || ''; });
+    $('[data-pf="previous"]', f).checked = !!s.previous;
+    const showMode = () => { f.classList.toggle('is-prev', !!s.previous); };
+    showMode();
     const upd = e => {
       const k = e.target.dataset.pf; if (!k) return;
+      if (k === 'previous') {
+        setPrevious(s, e.target.checked); showMode();
+        ['arrive', 'depart', 'prevFrom', 'prevTo'].forEach(x => { $(`[data-pf="${x}"]`, f).value = s[x] || ''; });
+        renderAll(); $('.pf-num', f).textContent = stopNum(s);
+        $(s.previous ? '[data-pf="prevFrom"]' : '[data-pf="arrive"]', f).focus();
+        return;
+      }
       s[k] = e.target.value;
+      if (k === 'prevFrom' && s.prevTo && s.prevTo < s.prevFrom) { s.prevTo = ''; $('[data-pf="prevTo"]', f).value = ''; }
       if (k === 'iso3') s.manualCountry = true;
       if (k === 'arrive' && s.depart && s.depart < s.arrive) { s.depart = ''; $('[data-pf="depart"]', f).value = ''; }
       if (k === 'arrive' && !s.depart) $('[data-pf="depart"]', f).min = s.arrive;
@@ -345,7 +364,7 @@
     $('[data-pf-del]', f).addEventListener('click', () => { m.closePopup(); state.stops = state.stops.filter(x => x !== s); renderAll(); });
     if (m.unbindPopup) m.unbindPopup();
     m.bindPopup(f, { className: 'pinpop', minWidth: 240, maxWidth: 280, autoClose: true, closeOnClick: false, autoPanPadding: [20, 20] }).openPopup();
-    setTimeout(() => { const t = $(s.iso3 ? (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]') : '[data-pf="iso3"]', f); if (t) t.focus(); }, 50);
+    setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevFrom"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus(); }, 50);
   }
   function stopById(id) { return state.stops.find(s => s.id === +id); }
 
@@ -355,7 +374,8 @@
     const focusedId = document.activeElement && document.activeElement.closest('.stop') ? document.activeElement.closest('.stop').dataset.id : null;
     const focusedField = document.activeElement && (document.activeElement.dataset.f || document.activeElement.dataset.exp);
     box.innerHTML = '';
-    sorted.forEach((s, i) => box.appendChild(renderStop(s, i + 1)));
+    const labels = FRT.stopLabels(sorted);
+    sorted.forEach((s, i) => box.appendChild(renderStop(s, labels[i])));
     $('#empty').hidden = sorted.length > 0;
     $('#stop-count').textContent = sorted.length ? `(${sorted.length})` : '';
     if (focusedId && focusedField) {
@@ -374,6 +394,10 @@
     $('[data-f="place"]', el).value = s.place;
     $('[data-f="arrive"]', el).value = s.arrive;
     $('[data-f="depart"]', el).value = s.depart;
+    $('[data-f="previous"]', el).checked = !!s.previous;
+    $('[data-f="prevFrom"]', el).value = s.prevFrom || '';
+    $('[data-f="prevTo"]', el).value = s.prevTo || '';
+    el.classList.toggle('is-prev', !!s.previous);
     $('[data-f="other"]', el).value = s.other;
     if (s.lat == null) $('[data-act="locate"]', el).hidden = true;
     renderStopDetails(el, s);
@@ -434,9 +458,10 @@
     if (!map) return;
     const ids = new Set(sorted.map(s => s.id));
     Object.keys(markers).forEach(id => { if (!ids.has(+id)) { map.removeLayer(markers[id]); delete markers[id]; } });
+    const labels = FRT.stopLabels(sorted);
     sorted.forEach((s, i) => {
       if (s.lat == null) return;
-      const icon = L.divIcon({ className: 'pin', html: `<span><b>${i + 1}</b></span>`, iconSize: [28, 28], iconAnchor: [14, 28] });
+      const icon = L.divIcon({ className: 'pin' + (s.previous ? ' prev' : ''), html: `<span><b>${labels[i]}</b></span>`, iconSize: [28, 28], iconAnchor: [14, 28] });
       if (!markers[s.id]) {
         const m = L.marker([s.lat, s.lng], { draggable: true, icon, keyboard: true }).addTo(map);
         m.on('dragend', () => {
@@ -448,7 +473,9 @@
         markers[s.id] = m;
       } else { markers[s.id].setIcon(icon); markers[s.id].setLatLng([s.lat, s.lng]); }
       const c = db.byIso[s.iso3];
-      const lab = `<b>${esc(s.place || (c ? c.name : 'Country?'))}</b><br>${s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'add dates'}`;
+      const when = s.previous ? (s.prevFrom ? FRT.stopDates(s) : 'add month') + ' · previous'
+        : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'add dates');
+      const lab = `<b>${esc(s.place || (c ? c.name : 'Country?'))}</b><br>${esc(when)}`;
       if (markers[s.id].unbindTooltip) markers[s.id].unbindTooltip();
       markers[s.id].bindTooltip(lab, { permanent: true, direction: 'right', offset: [12, -16], className: 'pinlabel' });
     });
@@ -472,6 +499,8 @@
         refreshPreview(card, s); updateReport(); return;
       }
       if (f === 'iso3') { s.iso3 = e.target.value; s.manualCountry = true; renderAll(); }
+      else if (f === 'previous') { setPrevious(s, e.target.checked); renderAll(); }
+      else if (f === 'prevFrom' || f === 'prevTo') { s[f] = e.target.value; if (s.prevTo && s.prevFrom && s.prevTo < s.prevFrom) s.prevTo = ''; renderAll(); }
       else if (f === 'arrive' || f === 'depart') {
         s[f] = e.target.value;
         if (f === 'arrive' && s.depart && s.depart < s.arrive) s.depart = '';
