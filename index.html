@@ -49,17 +49,13 @@
 
   <section class="panel">
     <!-- TRIP -->
-    <div class="tab step1" id="tab-trip">
+    <div class="tab" id="tab-trip">
       <p class="privacy">Do not enter names, NHS numbers or other identifiers. Nothing is sent or stored: closing the tab clears it.</p>
       <div class="grid2">
         <label>Fever onset date <small>(optional, for incubation timing)</small><input type="date" id="onset"></label>
         <label>Date returned to UK<input type="date" id="returned"></label>
       </div>
       <label>General notes <small>(e.g. prophylaxis, vaccines, immune status)</small><textarea id="notes" rows="2"></textarea></label>
-      <div class="steps" role="tablist" aria-label="Steps">
-        <button type="button" role="tab" data-step="1" class="on">1 · Places &amp; dates</button>
-        <button type="button" role="tab" data-step="2">2 · Exposures</button>
-      </div>
       <div class="stops-head">
         <h2>Places stayed <span id="stop-count"></span></h2>
         <div class="btns">
@@ -69,9 +65,9 @@
       </div>
       <div id="stops"></div>
       <div id="empty" class="empty">
-        <p><strong>Click the map where the traveller stayed.</strong> A box opens at the pin: enter the dates, press <em>Done</em>, then click the next place. When the route is complete, go to <em>2 · Exposures</em>. Add a separate pin for a notable day trip (a lake, a cave, a game park).</p>
+        <p><strong>Click the map where the traveller stayed.</strong> A box opens at the pin: enter the dates, press <em>Done</em>, then click the next place. Each place then appears here to tick its exposures. Add a separate pin for a notable day trip (a lake, a cave, a game park).</p>
       </div>
-      <div class="sticky-go"><button id="go-exp">Next: exposures →</button><button id="go-report" hidden>View report →</button></div>
+      <div class="sticky-go"><button id="go-report">View report →</button></div>
     </div>
 
     <!-- REPORT -->
@@ -122,10 +118,12 @@
     <header>
       <span class="num"></span>
       <select data-f="iso3" aria-label="Country"></select>
+      <span class="sum"></span>
+      <button class="icon" data-act="edit" title="Edit place and dates" aria-label="Edit place and dates">✎</button>
       <button class="icon" data-act="locate" title="Show on map" aria-label="Show on map">◎</button>
       <button class="icon danger" data-act="del" title="Remove stop" aria-label="Remove stop">✕</button>
     </header>
-    <label>Place / area <small>(town, park, lake…)</small><input data-f="place" autocomplete="off"></label>
+    <label class="place-l">Place / area <small>(town, park, lake…)</small><input data-f="place" autocomplete="off"></label>
     <label class="prev-l"><input type="checkbox" data-f="previous"> Previous travel <small>(month &amp; year only)</small></label>
     <div class="grid2 dates-exact">
       <label>Arrived<input type="date" data-f="arrive"></label>

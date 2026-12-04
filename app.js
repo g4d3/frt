@@ -47,7 +47,6 @@
     initApps();
     bindGlobal();
     initMap();
-    setStep(1);
     renderAll();
     renderData();
     setOverlay();
@@ -316,7 +315,7 @@
     if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); card.classList.add('flash'); }
     showTab('trip');
     if (latlng) openPinForm(s);
-    else if (card) { setStep(1); const f = $('[data-f="iso3"]', card); if (f) f.focus(); }
+    else if (card) { const f = $('[data-f="iso3"]', card); if (f) f.focus(); }
   }
 
   // ---------- pop-up form at the pin: country, place, dates ----------
@@ -400,7 +399,13 @@
     $('[data-f="prevTo"]', el).value = s.prevTo || '';
     el.classList.toggle('is-prev', !!s.previous);
     $('[data-f="other"]', el).value = s.other;
-    if (s.lat == null) $('[data-act="locate"]', el).hidden = true;
+    if (s.lat == null) { $('[data-act="locate"]', el).hidden = true; $('[data-act="edit"]', el).hidden = true; }
+    else {   // pinned: place and dates are edited in the box at the pin, so the card just shows them
+      el.classList.add('pinned');
+      const c = db.byIso[s.iso3];
+      const when = s.previous ? FRT.stopDates(s) + ' · previous travel' : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'no dates yet');
+      $('.sum', el).innerHTML = `<b>${esc(c ? c.name : 'Country?')}${s.place ? ' – ' + esc(s.place) : ''}</b><small>${esc(when)}</small>`;
+    }
     renderStopDetails(el, s);
     return el;
   }
@@ -512,14 +517,13 @@
       const b = e.target.closest('button[data-act]'); if (!b) return;
       const card = b.closest('.stop'), s = stopById(card.dataset.id);
       if (b.dataset.act === 'del') { state.stops = state.stops.filter(x => x !== s); renderAll(); }
+      if (b.dataset.act === 'edit' && map && s.lat != null) { map.setView([s.lat, s.lng], Math.max(map.getZoom(), 5)); openPinForm(s); }
       if (b.dataset.act === 'locate' && map && s.lat != null) map.setView([s.lat, s.lng], Math.max(map.getZoom(), 6));
     });
     $('#onset').addEventListener('change', e => { state.onset = e.target.value; renderAll(); });
     $('#returned').addEventListener('change', e => { state.returned = e.target.value; updateReport(); });
     $('#notes').addEventListener('input', e => { state.notes = e.target.value; updateReport(); });
     $('#add-stop').addEventListener('click', () => addStop(null));
-    $$('.steps [data-step]').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.step)));
-    $('#go-exp').addEventListener('click', () => { setStep(2); $('#tab-trip').scrollIntoView({ behavior: 'smooth' }); });
     $('#clear').addEventListener('click', () => {
       if (!state.stops.length && !state.onset) return;
       const b = $('#clear');
@@ -540,13 +544,6 @@
     });
     $('#data-country').addEventListener('change', renderDataTable);
     $('#export-expanded').addEventListener('click', exportExpanded);
-  }
-  function setStep(n) {
-    state.step = n;
-    $('#tab-trip').classList.toggle('step1', n === 1);
-    $('#tab-trip').classList.toggle('step2', n === 2);
-    $$('.steps [data-step]').forEach(b => { const on = +b.dataset.step === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    $('#go-exp').hidden = n !== 1; $('#go-report').hidden = n !== 2;
   }
   function refreshPreview(card, s) { renderPreview(card, s); }
   function showTab(name) {

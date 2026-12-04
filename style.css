@@ -140,12 +140,6 @@ th{background:var(--teal-2);position:sticky;top:0}
 #hcid-pick{font-size:12px;padding:1px 4px;max-width:220px}
 
 /* two steps: 1 places & dates, 2 exposures */
-.steps{display:flex;gap:6px;margin:14px 0 4px}
-.steps button{flex:1;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
-.steps button.on{background:#0f5e63;color:#fff;border-color:#0f5e63}
-.step1 .stop .alerts,.step1 .stop .exp,.step1 .stop .preview,.step1 .stop .links,.step1 .stop .other-l{display:none}
-.step1 .stop{padding:10px 12px;margin-bottom:8px}
-.step1 .stop header{margin-bottom:6px}
 /* pop-up at the pin */
 .pinpop .leaflet-popup-content{margin:10px 12px}
 .pinform{display:grid;gap:6px;font-size:13px}
@@ -183,3 +177,9 @@ body.embedded .apps{display:none}
 .pin.prev span{background:#6b7280 !important}
 .pin.prev b{font-size:11px}
 .stop.is-prev .num{background:#6b7280}
+
+/* pinned stops: place & dates come from the box at the pin; the card shows a summary */
+.stop .sum{display:none;flex:1;min-width:0;line-height:1.25}
+.stop .sum small{display:block;color:#5b6770}
+.stop.pinned .sum{display:block}
+.stop.pinned header [data-f="iso3"],.stop.pinned .place-l,.stop.pinned .prev-l,.stop.pinned .dates-exact,.stop.pinned .dates-month{display:none !important}
