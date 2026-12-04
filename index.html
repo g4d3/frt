@@ -36,9 +36,9 @@
     <div id="map"></div>
     <div class="maptools">
       <span class="overlay" role="radiogroup" aria-label="Map overlay">Show:
-        <label><input type="radio" name="overlay" value="malaria" checked> Malaria</label>
-        <label><input type="radio" name="overlay" value="hcid"> HCIDs</label>
-        <select id="hcid-pick" hidden aria-label="Which HCID"><option value="all">All (except avian flu)</option></select>
+        <label><input type="radio" name="overlay" value="hcid" checked> HCIDs</label>
+        <select id="hcid-pick" aria-label="Which HCID"><option value="all">All (except avian flu)</option></select>
+        <label><input type="radio" name="overlay" value="malaria"> Malaria</label>
         <label><input type="radio" name="overlay" value="areas"> Mapped areas</label>
         <label><input type="radio" name="overlay" value="none"> None</label>
       </span>
@@ -96,7 +96,7 @@
 
     <!-- ABOUT -->
     <div class="tab" id="tab-about" hidden>
-            <p><strong>FRT tool is a collaborative project between Dr Gavin Deas and Dr Angus De Wilton. It is currently only an educational tool and not for clinical application.</strong></p>
+      <p><strong>FRT tool is a collaborative project between Dr Gavin Deas and Dr Angus De Wilton. It is currently only an educational tool and not for clinical application.</strong></p>
       <h2>What this does</h2>
       <p>It records where and when a febrile traveller stayed and what they were exposed to, then lists the infections that are possible for those places and exposures, with incubation periods checked against the fever-onset date. It deliberately ignores symptoms.</p>
       <h2>Limits</h2>

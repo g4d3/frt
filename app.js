@@ -50,6 +50,7 @@
     setStep(1);
     renderAll();
     renderData();
+    setOverlay();
   }
 
   // ---------- live outbreak feed from the partner site (config.js) ----------
@@ -187,7 +188,7 @@
   }
   // ---------- map overlays: malaria (default) | hcid | areas | none ----------
   const HCID_NOT_SHADED = ['avian_flu'];   // listed by UKHSA in most countries, so shading it hides everything else
-  const overlay = () => { const r = document.querySelector('input[name="overlay"]:checked'); return r ? r.value : 'malaria'; };
+  const overlay = () => { const r = document.querySelector('input[name="overlay"]:checked'); return r ? r.value : 'hcid'; };
   const isMalariaArea = p => /malaria/.test(String(p.tags || '') + ' ' + p.id);
   const hcidPick = () => { const el = $('#hcid-pick'); return el ? el.value : 'all'; };
   const hcidRowOn = h => h.show && (hcidPick() === 'all' ? !HCID_NOT_SHADED.includes(h.hcid) : h.hcid === hcidPick());
