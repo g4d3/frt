@@ -413,3 +413,8 @@ GLOBAL,ATA;ATF,raw_meat,yersinia,Pseudo-appendicitis (terminal ileitis/mesenteri
 GLOBAL,ATA;ATF,raw_dairy,yersinia,Pseudo-appendicitis (terminal ileitis/mesenteric adenitis) and post-infectious reactive arthritis or erythema nodosum; pork and unpasteurised dairy.,UKHSA; BIA2025
 GLOBAL,ATA;ATF,food_water,yersinia,Pseudo-appendicitis (terminal ileitis/mesenteric adenitis) and post-infectious reactive arthritis or erythema nodosum; pork and unpasteurised dairy.,UKHSA; BIA2025
 aedes,,any,zika,"Aedes-borne flavivirus; daytime bites often unnoticed, consider even without recalled mosquito bite (especially in pregnancy/pre-conception).",NEJM2017 T2; NaTHNaC
+
+# ===== Added from the data spreadsheet (combined-uk 2026-12-04, second update) =====
+GLOBAL,SAU;meningitis_belt,mass_gathering,mening,"International mass gatherings, festivals, youth hostels, and crowded accommodation carry meningococcal risk worldwide.",UKHSA; NaTHNaC
+EGY;KEN;MDG;MRT;NER;RWA;SAU;SDN;SEN;SOM;SSD;TZA;UGA;YEM;ZAF,,bushmeat,rvf,"Contact with blood, body fluids, or tissues of infected animals during slaughter, necropsy, or carcass handling.",WHO; UKHSA
+EGY;KEN;MDG;MRT;NER;RWA;SAU;SDN;SEN;SOM;SSD;TZA;UGA;YEM;ZAF,,raw_dairy,rvf,Consumption of raw/unpasteurised milk from infected livestock.,WHO; UKHSA
