@@ -116,7 +116,9 @@
     const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     const esri = 'Tiles &copy; Esri';
     const bases = {
-      'Street map (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osm }),
+      'Street map – English labels (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18,
+        attribution: esri + ' &mdash; Esri, HERE, Garmin, USGS, &copy; OpenStreetMap contributors' }),
+      'Street map – local-language labels (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osm }),
       'Light grey, English labels (Esri)': L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: esri + ' &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }),
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 })]),
@@ -125,7 +127,7 @@
       'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18,
         attribution: esri + ' &mdash; Esri, Maxar, Earthstar Geographics, GIS User Community' })
     };
-    bases['Street map (OpenStreetMap)'].addTo(map);
+    bases['Street map – English labels (Esri)'].addTo(map);
     L.control.layers(bases, null, { position: 'topright', collapsed: true }).addTo(map);
     map.on('click', e => addStop(e.latlng.wrap()));
     addLegend();
@@ -223,7 +225,6 @@
     if (c && m === 'malaria') {
       if (t.includes('malaria_high')) { fill = '#b8322a'; op = 0.32; }
       else if (t.includes('malaria_risk')) { fill = '#e08a2c'; op = 0.25; }
-      else if (t.some(x => x.startsWith('malaria_cdc_'))) { fill = '#e08a2c'; op = 0.1; }
     } else if (c && m === 'hcid') {
       const rows = (db.hcidBy[c.iso3] || []).filter(hcidRowOn);
       if (rows.some(h => !h.area)) { fill = '#7a1f5c'; op = 0.28; }
@@ -238,7 +239,7 @@
       '<div><i style="background:#c8352c;opacity:.6"></i>CDC: chemoprophylaxis</div>' +
       '<div><i style="background:#a466ae;opacity:.6"></i>CDC: chemoprophylaxis, rural areas</div>' +
       '<div><i style="background:#f0a04b;opacity:.6"></i>CDC: mosquito avoidance only</div>' +
-      '<small>Pale orange countries have CDC zones: only the coloured zones count. Zones traced from CDC maps – verify on NaTHNaC/CDC.</small>',
+      '<small>Where a CDC map exists (34 countries) only its zones are shown, clipped to the country border. Zones traced from CDC maps – verify on NaTHNaC/CDC.</small>',
     hcid: '<b>HCIDs (UKHSA)</b>' +
       '<div><i style="background:#7a1f5c;opacity:.5"></i>Country with an HCID listed</div>' +
       '<div><i class="area" style="border-color:#7a1f5c;background:#efdbe7"></i>Named HCID area</div>' +
