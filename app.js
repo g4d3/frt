@@ -96,6 +96,88 @@
     } else if (map && map.invalidateSize) setTimeout(() => map.invalidateSize(), 50);
   }
 
+  // ---------- "report a problem" -> pre-filled GitHub issue (no patient details) ----------
+  function issueUrl(c, s) {
+    const base = CFG.issuesUrl || 'https://github.com/g4d3/frt/issues/new';
+    const exps = s ? (s.exposures || []).map(id => (db.expById[id] || {}).label || id).join('; ') : '';
+    const body = [`Country: ${c.name} (${c.iso3})`, `Data version: ${db.version || '?'}`, exps ? `Exposures ticked: ${exps}` : '',
+      '', 'Which exposure / pathogen is wrong or missing?', '', 'What should it say?', '', 'Source (link or reference):', '',
+      '_Please do not include any patient details._'].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+    return `${base}?title=${encodeURIComponent('Data problem: ' + c.name)}&labels=data&body=${encodeURIComponent(body)}`;
+  }
+
+  // ---------- place search (OpenStreetMap Nominatim; searches only when asked, per its usage policy) ----------
+  async function placeSearch(q) {
+    const box = $('#search-results'); q = q.trim(); if (!q) return;
+    box.hidden = false; box.innerHTML = '<li class="hint">Searching…</li>';
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=en&q=' + encodeURIComponent(q);
+      const list = await fetch(url, { headers: { 'Accept': 'application/json' } }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      if (!list.length) { box.innerHTML = '<li class="hint">No places found – try adding the country.</li>'; return; }
+      box.innerHTML = list.map((r, i) => `<li><button type="button" data-i="${i}"><b>${esc(r.name || r.display_name.split(',')[0])}</b><small>${esc(r.display_name)}</small></button></li>`).join('');
+      $$('button', box).forEach(b => b.addEventListener('click', () => {
+        const r = list[+b.dataset.i], ll = { lat: +r.lat, lng: +r.lon };
+        box.hidden = true; $('#search-q').value = '';
+        if (map) map.setView([ll.lat, ll.lng], Math.max(map.getZoom ? map.getZoom() : 0, 8));
+        addStop(ll, r.name || r.display_name.split(',')[0]);
+      }));
+    } catch (e) { box.innerHTML = '<li class="hint">Search is unavailable right now – click the map instead.</li>'; }
+  }
+
+  // ---------- incubation timeline (report tab) ----------
+  function renderTimeline(res) {
+    const el = $('#timeline'); if (!el) return;
+    const O = FRT.dayNum(state.onset);
+    const stays = res.stops.filter(r => !r.previous && r.country && r.stop.arrive);
+    if (O == null || !stays.length) { el.innerHTML = '<p class="hint">Enter the fever-onset date and at least one dated stay to draw the incubation timeline.</p>'; return; }
+    const A = r => FRT.dayNum(r.stop.arrive), D = r => FRT.dayNum(r.stop.depart) ?? FRT.dayNum(r.stop.arrive);
+    // one row per pathogen: where it is listed, and its exposure window [onset - max, onset - min]
+    const rows = {};
+    stays.forEach(r => r.groups.forEach(g => g.items.forEach(x => {
+      const e = rows[x.p.id] || (rows[x.p.id] = { p: x.p, at: [] });
+      if (!e.at.includes(r)) e.at.push(r);
+    })));
+    let list = Object.values(rows).filter(e => e.p.min != null && e.p.max != null).map(e => {
+      const w0 = O - e.p.max, w1 = O - e.p.min;
+      const hits = e.at.map(r => [Math.max(w0, A(r)), Math.min(w1, D(r)), r]).filter(h => h[0] <= h[1]);
+      return Object.assign(e, { w0, w1, hits });
+    });
+    list.sort((a, b) => (!!b.hits.length - !!a.hits.length) || (a.p.prio - b.p.prio) || a.p.name.localeCompare(b.p.name));
+    const nFit = list.filter(e => e.hits.length).length;
+    if ($('#tl-fit-only') && $('#tl-fit-only').checked) list = list.filter(e => e.hits.length);
+    const lo = Math.min(...stays.map(A)) - 3, hi = O + 2, span = hi - lo;
+    const X = d => (Math.min(Math.max(d, lo), hi) - lo) / span * 100;
+    const day = n => { const t = new Date(Date.UTC(1970, 0, 1) + n * 864e5); return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+    const step = [1, 2, 7, 14, 30, 60, 90, 180, 365].find(st => span / st <= 8) || 365;
+    const ticks = []; for (let d = O; d >= lo; d -= step) ticks.push(d);
+    const bands = stays.map((r, i) => `<div class="tl-band${i % 2 ? ' alt' : ''}${r.transit ? ' transit' : ''}" style="left:${X(A(r))}%;width:${Math.max(X(D(r) + 1) - X(A(r)), .4)}%"></div>`).join('');
+    const head = stays.map(r => `<span class="tl-stay" style="left:${X(A(r))}%;width:${Math.max(X(D(r) + 1) - X(A(r)), .4)}%" title="${esc(r.country.name + (r.stop.place ? ' – ' + r.stop.place : '') + ': ' + r.stop.arrive + ' to ' + (r.stop.depart || '?'))}">${esc(r.n)}</span>`).join('');
+    const bar = e => {
+      const clipL = e.w0 < lo, clipR = e.w1 > hi;
+      const tip = `${e.p.name}\nIncubation ${e.p.incubation_text || (e.p.min + '–' + e.p.max + ' d')}\nExposure window ${day(e.w0)} – ${day(e.w1)}` +
+        `\nListed at: ${e.at.map(r => r.n + '. ' + r.country.name).join(', ')}` + (e.hits.length ? `\nWindow overlaps stay ${e.hits.map(h => h[2].n).join(', ')}` : '\nWindow does not overlap a stay where it is listed');
+      const segs = e.hits.map(h => `<i class="tl-hit" style="left:${X(h[0])}%;width:${Math.max(X(h[1] + 1) - X(h[0]), .6)}%"></i>`).join('');
+      const win = e.w1 < lo ? `<i class="tl-early">◂ before ${esc(day(lo))}</i>` : e.w0 > hi ? '' : `<i class="tl-win${clipL ? ' cl' : ''}${clipR ? ' cr' : ''}" style="left:${X(e.w0)}%;width:${Math.max(X(e.w1 + 1) - X(e.w0), .6)}%"></i>`;
+      return `<div class="tl-row${e.hits.length ? ' fit' : ''}" data-tip="${esc(tip)}"><span class="tl-name">${esc(e.p.name)}<small>${esc(e.at.map(r => r.n).join(', '))}</small></span><span class="tl-track">${bands}${win}${segs}<b class="tl-onset" style="left:${X(O)}%"></b></span></div>`;
+    };
+    el.innerHTML = `<div class="tl-head"><h2>Incubation timeline</h2>
+        <label class="hint"><input type="checkbox" id="tl-fit-only"${$('#tl-fit-only') && $('#tl-fit-only').checked ? ' checked' : ''}> Only pathogens whose window overlaps a stay (${nFit} of ${Object.keys(rows).length})</label></div>
+      <div class="tl-key"><span><i class="k-band"></i>Stay (numbered)</span><span><i class="k-win"></i>Possible exposure window (onset minus incubation)</span><span><i class="k-hit"></i>Window overlaps a stay where it is listed</span><span><i class="k-onset"></i>Fever onset</span></div>
+      <div class="tl">
+        <div class="tl-row tl-top"><span class="tl-name"></span><span class="tl-track">${head}</span></div>
+        ${list.map(bar).join('') || '<p class="hint">No pathogen windows overlap a stay.</p>'}
+        <div class="tl-row tl-axis"><span class="tl-name"></span><span class="tl-track">${ticks.map(d => `<em style="left:${X(d)}%">${d === O ? 'onset' : day(d)}</em>`).join('')}</span></div>
+      </div>
+      <p class="hint">Bars are clipped at the chart edges (◂ ▸ = continues). Previous travel is not drawn. Hover a row for details. This shows timing only, not likelihood.</p>`;
+    $('#tl-fit-only').addEventListener('change', () => renderTimeline(res));
+    const tipEl = $('#tl-tip');
+    $$('.tl-row[data-tip]', el).forEach(row => {
+      row.addEventListener('mousemove', ev => { tipEl.textContent = row.dataset.tip; tipEl.hidden = false;
+        tipEl.style.left = Math.min(ev.clientX + 14, innerWidth - tipEl.offsetWidth - 8) + 'px'; tipEl.style.top = (ev.clientY + 14) + 'px'; });
+      row.addEventListener('mouseleave', () => { tipEl.hidden = true; });
+    });
+  }
+
   function buildCountryOptions() {
     const opts = '<option value="">– choose country –</option>' +
       db.countries.map(c => `<option value="${c.iso3}">${esc(c.name)}</option>`).join('');
@@ -305,9 +387,9 @@
   }
 
   // ---------- stops ----------
-  function addStop(latlng) {
+  function addStop(latlng, place) {
     const s = { id: nextId++, lat: latlng ? latlng.lat : null, lng: latlng ? latlng.lng : null,
-      iso3: latlng ? detect(latlng.lat, latlng.lng) : '', areas: latlng ? areasAt(latlng.lat, latlng.lng) : [], place: '', arrive: '', depart: '', exposures: [], other: '', manualCountry: false };
+      iso3: latlng ? detect(latlng.lat, latlng.lng) : '', areas: latlng ? areasAt(latlng.lat, latlng.lng) : [], place: place || '', arrive: '', depart: '', exposures: [], other: '', manualCountry: false };
     const prev = FRT.sortStops(state.stops).filter(x => !x.previous).slice(-1)[0];
     if (prev && prev.depart) s.arrive = prev.depart; // sensible default: next leg starts where the last ended
     state.stops.push(s);
@@ -334,16 +416,19 @@
     f.className = 'pinform';
     f.innerHTML = `<div class="pf-head"><span class="pf-num">${stopNum(s)}</span><select data-pf="iso3" aria-label="Country">${countryOpts}</select></div>
       <input data-pf="place" placeholder="Place (town, park, lake…) – optional" autocomplete="off">
-      <label class="pf-prev"><input type="checkbox" data-pf="previous"> Previous travel <small>(month &amp; year only)</small></label>
+      <div class="pf-ticks"><label class="pf-prev"><input type="checkbox" data-pf="previous"> Previous travel <small>(month &amp; year)</small></label>
+        <label class="pf-prev"><input type="checkbox" data-pf="transit"> Transit only</label></div>
       <div class="pf-dates"><label>Arrived<input type="date" data-pf="arrive"></label><label>Left<input type="date" data-pf="depart"></label></div>
       <div class="pf-dates pf-months"><label>From (month)<input type="month" data-pf="prevFrom"></label><label>To <small>(optional)</small><input type="month" data-pf="prevTo"></label></div>
       <div class="pf-btns"><button type="submit">Done – click next place</button><button type="button" class="ghost danger" data-pf-del>Remove</button></div>`;
     ['iso3', 'place', 'arrive', 'depart', 'prevFrom', 'prevTo'].forEach(k => { $(`[data-pf="${k}"]`, f).value = s[k] || ''; });
     $('[data-pf="previous"]', f).checked = !!s.previous;
+    $('[data-pf="transit"]', f).checked = !!s.transit;
     const showMode = () => { f.classList.toggle('is-prev', !!s.previous); };
     showMode();
     const upd = e => {
       const k = e.target.dataset.pf; if (!k) return;
+      if (k === 'transit') { s.transit = e.target.checked; renderAll(); return; }
       if (k === 'previous') {
         setPrevious(s, e.target.checked); showMode();
         ['arrive', 'depart', 'prevFrom', 'prevTo'].forEach(x => { $(`[data-pf="${x}"]`, f).value = s[x] || ''; });
@@ -404,7 +489,7 @@
     else {   // pinned: place and dates are edited in the box at the pin, so the card just shows them
       el.classList.add('pinned');
       const c = db.byIso[s.iso3];
-      const when = s.previous ? FRT.stopDates(s) + ' · previous travel' : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'no dates yet');
+      const when = (s.previous ? FRT.stopDates(s) + ' · previous travel' : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'no dates yet')) + (s.transit ? ' · transit only' : '');
       $('.sum', el).innerHTML = `<b>${esc(c ? c.name : 'Country?')}${s.place ? ' – ' + esc(s.place) : ''}</b><small>${esc(when)}</small>`;
     }
     renderStopDetails(el, s);
@@ -454,7 +539,8 @@
           ${h.p.reservoir_vector ? `<div class="muted">Spread: ${esc(h.p.reservoir_vector)}</div>` : ''}</li>`;
       }).join('')}</ul></div>` : '';
       $('.preview', el).innerHTML = `${where}${hc}<div class="pv-head">Possible infections for this stop <small>(${seen.size})</small></div>${chips}${ex}`;
-      $('.links', el).innerHTML = FRT.links(c).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ');
+      $('.links', el).innerHTML = FRT.links(c).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ') +
+        ` · <a class="report-issue" href="${esc(issueUrl(c, s))}" target="_blank" rel="noopener">Report a problem with ${esc(c.name)} data</a>`;
     } else {
       $('.preview', el).innerHTML = '<div class="pv-head muted">Choose the country to see possible infections.</div>';
       $('.links', el).innerHTML = '';
@@ -480,8 +566,8 @@
         markers[s.id] = m;
       } else { markers[s.id].setIcon(icon); markers[s.id].setLatLng([s.lat, s.lng]); }
       const c = db.byIso[s.iso3];
-      const when = s.previous ? (s.prevFrom ? FRT.stopDates(s) : 'add month') + ' · previous'
-        : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'add dates');
+      const when = (s.previous ? (s.prevFrom ? FRT.stopDates(s) : 'add month') + ' · previous'
+        : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'add dates')) + (s.transit ? ' · transit' : '');
       const lab = `<b>${esc(s.place || (c ? c.name : 'Country?'))}</b><br>${esc(when)}`;
       if (markers[s.id].unbindTooltip) markers[s.id].unbindTooltip();
       markers[s.id].bindTooltip(lab, { permanent: true, direction: 'right', offset: [12, -16], className: 'pinlabel' });
@@ -525,6 +611,8 @@
     $('#returned').addEventListener('change', e => { state.returned = e.target.value; updateReport(); });
     $('#notes').addEventListener('input', e => { state.notes = e.target.value; updateReport(); });
     $('#add-stop').addEventListener('click', () => addStop(null));
+    $('#place-search').addEventListener('submit', e => { e.preventDefault(); placeSearch($('#search-q').value); });
+    document.addEventListener('click', e => { if (!e.target.closest('#place-search')) $('#search-results').hidden = true; });
     $('#clear').addEventListener('click', () => {
       if (!state.stops.length && !state.onset) return;
       const b = $('#clear');
@@ -564,6 +652,7 @@
     if (!db) return;
     const { res, text } = currentText();
     $('#report').textContent = state.stops.length ? text : 'Add at least one place stayed to build the report.';
+    renderTimeline(res);
     $('#report-count').textContent = res.summary.length ? res.summary.length : '';
     $('#report-count').className = 'badge' + (res.hcid.length ? ' warn' : '');
   }
@@ -580,18 +669,20 @@
   // ---------- data tab ----------
   function renderData() {
     $('#db-version').textContent = db.version || 'not set';
+    if ($('#about-version')) $('#about-version').textContent = db.version || 'not set';
     $('#db-problems').innerHTML = db.problems.length
       ? `<div class="alert"><strong>${db.problems.length} problem(s) in the data files:</strong><ul>${db.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : '';
   }
   function renderDataTable() {
     const iso = $('#data-country').value, c = db.byIso[iso];
     if (!c) { $('#data-table').innerHTML = ''; return; }
+    const issue = `<p><a class="report-issue" href="${esc(issueUrl(c))}" target="_blank" rel="noopener">Report a problem with ${esc(c.name)} data</a></p>`;
     const rows = [];
     db.exposures.forEach(e => FRT.rulesFor(db, iso, e.id).forEach(r => rows.push([e.label, db.pathogens[r.pathogen].name + (r.dep ? ' (parts of country only)' : ''), db.pathogens[r.pathogen].incubation_text, r.note, r.where, r.source])));
     (db.hcidBy[iso] || []).forEach(h => rows.unshift(['HCID (UKHSA)' + (h.show ? '' : ' – hidden'), db.pathogens[h.hcid].name, db.pathogens[h.hcid].incubation_text,
       `${h.category_text}, ${h.last_reported}${h.notes ? ' – ' + h.notes : ''}`, h.area ? 'area: ' + h.area : 'country', h.source]));
     FRT.alertsFor(db, iso, todayISO()).forEach(a => rows.unshift(['ALERT', a.pathogen ? db.pathogens[a.pathogen].name : '', '', a.title, a.where, a.source_url]));
-    $('#data-table').innerHTML = `<p class="muted">${esc(c.name)} · region <code>${esc(c.region)}</code> · subregion <code>${esc(c.subregion)}</code> · tags <code>${esc(c.tags.join('; ') || 'none')}</code>${c.areaTags.length ? ` · limited to mapped areas: <code>${esc(c.areaTags.join('; '))}</code>` : ''}</p>
+    $('#data-table').innerHTML = issue + `<p class="muted">${esc(c.name)} · region <code>${esc(c.region)}</code> · subregion <code>${esc(c.subregion)}</code> · tags <code>${esc(c.tags.join('; ') || 'none')}</code>${c.areaTags.length ? ` · limited to mapped areas: <code>${esc(c.areaTags.join('; '))}</code>` : ''}</p>
       ${c.areaTags.length ? `<p class="muted">Mapped areas: ${db.areas.filter(a => (!a.countries.length || a.countries.includes(c.iso3)) && a.tags.some(t => c.areaTags.includes(t))).map(a => esc(a.name)).join(' · ')}</p>` : ''}
       <div class="scroll"><table><thead><tr><th>Exposure</th><th>Pathogen</th><th>Incubation</th><th>Note</th><th>Matched by (where)</th><th>Source</th></tr></thead>
       <tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;

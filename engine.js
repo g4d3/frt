@@ -114,7 +114,7 @@
   /** Rules that apply somewhere in the country but not at this pin (area-limited). */
   function excludedFor(db, stop) {
     const ctx = ctxFor(db, stop); if (!ctx || !ctx.pin) return [];
-    const exps = ['any'].concat(stop.exposures || []);
+    const exps = (stop.transit ? [] : ['any']).concat(stop.exposures || []);
     // pathogens already listed at this pin (by any ticked exposure) are not repeated as "not at this pin"
     const listed = new Set(db.rules.filter(r => exps.includes(r.exposure) && db.pathogens[r.pathogen] &&
       matchRule(ctx, r, db.pathogens[r.pathogen])).map(r => r.pathogen));
@@ -202,7 +202,7 @@
     const summary = {}; const hcid = [];
     const out = stops.map((s, i) => {
       const c = db.byIso[s.iso3];
-      const res = { n: labels[i], previous: !!s.previous, stop: s, country: c, alerts: c ? alertsFor(db, s.iso3, today) : [], groups: [], excluded: [], hcid: [] };
+      const res = { n: labels[i], previous: !!s.previous, transit: !!s.transit, stop: s, country: c, alerts: c ? alertsFor(db, s.iso3, today) : [], groups: [], excluded: [], hcid: [] };
       if (!c) return res;
       res.pin = s.lat != null && s.lng != null;
       res.areas = (s.areas || []).map(a => a.name);
@@ -233,9 +233,9 @@
           (e.where[key] = e.where[key] || []).includes(why) || e.where[key].push(why);
         });
       };
-      const base = rulesFor(db, s, 'any').concat(res.alerts.filter(a => a.pathogen)
+      const base = (s.transit ? [] : rulesFor(db, s, 'any')).concat(res.alerts.filter(a => a.pathogen)
         .map(a => ({ pathogen: a.pathogen, note: 'CURRENT OUTBREAK: ' + a.title, source: a.source_url })));
-      add('Any stay in ' + c.name, 'any', base);
+      add(s.transit ? 'Transit through ' + c.name : 'Any stay in ' + c.name, 'any', base);
       (s.exposures || []).forEach(eid => {
         const e = db.expById[eid]; if (!e || eid === 'any') return;
         add(e.label, eid, rulesFor(db, s, eid));
@@ -301,9 +301,9 @@
       const s = r.stop, c = r.country;
       const where = `${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}`;
       const xy = s.lat != null ? ` (${(+s.lat).toFixed(3)}, ${(+s.lng).toFixed(3)})` : ' (no map pin)';
-      wrap(`${r.n}. ${stopDates(s)}  ${where}${xy}`, 0).forEach((ln, i) => push(i ? '   ' + ln : ln));
+      wrap(`${r.n}. ${stopDates(s)}  ${where}${s.transit ? ' (transit only)' : ''}${xy}`, 0).forEach((ln, i) => push(i ? '   ' + ln : ln));
       const acts = (s.exposures || []).filter(id => id !== 'any').map(expLab);
-      wrap('Activities: ' + (acts.length ? acts.join('; ') : 'none recorded'), 3).forEach(push);
+      wrap('Activities: ' + (acts.length ? acts.join('; ') : (s.transit ? 'transit only' : 'none recorded')), 3).forEach(push);
       if (s.other) wrap('Other: ' + s.other, 3).forEach(push);
     };
     const prev = result.stops.filter(r => r.previous), cur = result.stops.filter(r => !r.previous);
@@ -318,7 +318,7 @@
       const s = r.stop, c = r.country;
       const ago = (!s.previous && trip.onset && s.depart) ? ` (left ${dayNum(trip.onset) - dayNum(s.depart)} d before onset)` : '';
       push('');
-      push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${stopDates(s)}${s.previous ? ' (previous travel)' : ''}${ago}`);
+      push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${stopDates(s)}${s.previous ? ' (previous travel)' : ''}${s.transit ? ' (transit only)' : ''}${ago}`);
       if (!c) return;
       r.alerts.forEach(a => wrap('Current outbreak: ' + a.title, 3).forEach(push));
       if (r.hcid.length) {
