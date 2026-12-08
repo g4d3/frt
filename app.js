@@ -407,8 +407,8 @@
   // Previous travel keeps month and year only: switching it on drops the exact dates (and back)
   function setPrevious(s, on) {
     s.previous = !!on;
-    if (on) { if (s.arrive && !s.prevFrom) s.prevFrom = s.arrive.slice(0, 7); if (s.depart && !s.prevTo) s.prevTo = s.depart.slice(0, 7); s.arrive = ''; s.depart = ''; }
-    else { s.prevFrom = ''; s.prevTo = ''; }
+    if (on) { if (!s.prevYear) s.prevYear = (s.depart || s.arrive || '').slice(0, 4); s.arrive = ''; s.depart = ''; }
+    else { s.prevYear = ''; }
   }
   function openPinForm(s) {
     const m = markers[s.id]; if (!m || !m.bindPopup) return;
@@ -416,12 +416,12 @@
     f.className = 'pinform';
     f.innerHTML = `<div class="pf-head"><span class="pf-num">${stopNum(s)}</span><select data-pf="iso3" aria-label="Country">${countryOpts}</select></div>
       <input data-pf="place" placeholder="Place (town, park, lake…) – optional" autocomplete="off">
-      <div class="pf-ticks"><label class="pf-prev"><input type="checkbox" data-pf="previous"> Previous travel <small>(month &amp; year)</small></label>
+      <div class="pf-ticks"><label class="pf-prev"><input type="checkbox" data-pf="previous"> Previous travel <small>(year only)</small></label>
         <label class="pf-prev"><input type="checkbox" data-pf="transit"> Transit only</label></div>
       <div class="pf-dates"><label>Arrived<input type="date" data-pf="arrive"></label><label>Left<input type="date" data-pf="depart"></label></div>
-      <div class="pf-dates pf-months"><label>From (month)<input type="month" data-pf="prevFrom"></label><label>To <small>(optional)</small><input type="month" data-pf="prevTo"></label></div>
+      <div class="pf-dates pf-months"><label>Year<input type="number" inputmode="numeric" min="1950" max="2100" step="1" placeholder="e.g. 2019" data-pf="prevYear"></label></div>
       <div class="pf-btns"><button type="submit">Done – click next place</button><button type="button" class="ghost danger" data-pf-del>Remove</button></div>`;
-    ['iso3', 'place', 'arrive', 'depart', 'prevFrom', 'prevTo'].forEach(k => { $(`[data-pf="${k}"]`, f).value = s[k] || ''; });
+    ['iso3', 'place', 'arrive', 'depart', 'prevYear'].forEach(k => { $(`[data-pf="${k}"]`, f).value = s[k] || ''; });
     $('[data-pf="previous"]', f).checked = !!s.previous;
     $('[data-pf="transit"]', f).checked = !!s.transit;
     const showMode = () => { f.classList.toggle('is-prev', !!s.previous); };
@@ -431,13 +431,12 @@
       if (k === 'transit') { s.transit = e.target.checked; renderAll(); return; }
       if (k === 'previous') {
         setPrevious(s, e.target.checked); showMode();
-        ['arrive', 'depart', 'prevFrom', 'prevTo'].forEach(x => { $(`[data-pf="${x}"]`, f).value = s[x] || ''; });
+        ['arrive', 'depart', 'prevYear'].forEach(x => { $(`[data-pf="${x}"]`, f).value = s[x] || ''; });
         renderAll(); $('.pf-num', f).textContent = stopNum(s);
-        $(s.previous ? '[data-pf="prevFrom"]' : '[data-pf="arrive"]', f).focus();
+        $(s.previous ? '[data-pf="prevYear"]' : '[data-pf="arrive"]', f).focus();
         return;
       }
       s[k] = e.target.value;
-      if (k === 'prevFrom' && s.prevTo && s.prevTo < s.prevFrom) { s.prevTo = ''; $('[data-pf="prevTo"]', f).value = ''; }
       if (k === 'iso3') s.manualCountry = true;
       if (k === 'arrive' && s.depart && s.depart < s.arrive) { s.depart = ''; $('[data-pf="depart"]', f).value = ''; }
       if (k === 'arrive' && !s.depart) $('[data-pf="depart"]', f).min = s.arrive;
@@ -450,7 +449,7 @@
     $('[data-pf-del]', f).addEventListener('click', () => { m.closePopup(); state.stops = state.stops.filter(x => x !== s); renderAll(); });
     if (m.unbindPopup) m.unbindPopup();
     m.bindPopup(f, { className: 'pinpop', minWidth: 240, maxWidth: 280, autoClose: true, closeOnClick: false, autoPanPadding: [20, 20] }).openPopup();
-    setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevFrom"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus(); }, 50);
+    setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevYear"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus(); }, 50);
   }
   function stopById(id) { return state.stops.find(s => s.id === +id); }
 
@@ -481,8 +480,7 @@
     $('[data-f="arrive"]', el).value = s.arrive;
     $('[data-f="depart"]', el).value = s.depart;
     $('[data-f="previous"]', el).checked = !!s.previous;
-    $('[data-f="prevFrom"]', el).value = s.prevFrom || '';
-    $('[data-f="prevTo"]', el).value = s.prevTo || '';
+    $('[data-f="prevYear"]', el).value = FRT.prevYear(s);
     el.classList.toggle('is-prev', !!s.previous);
     $('[data-f="other"]', el).value = s.other;
     if (s.lat == null) { $('[data-act="locate"]', el).hidden = true; $('[data-act="edit"]', el).hidden = true; }
@@ -566,7 +564,7 @@
         markers[s.id] = m;
       } else { markers[s.id].setIcon(icon); markers[s.id].setLatLng([s.lat, s.lng]); }
       const c = db.byIso[s.iso3];
-      const when = (s.previous ? (s.prevFrom ? FRT.stopDates(s) : 'add month') + ' · previous'
+      const when = (s.previous ? (FRT.prevYear(s) ? FRT.stopDates(s) : 'add year') + ' · previous'
         : (s.arrive || s.depart ? shortDate(s.arrive) + ' – ' + shortDate(s.depart) : 'add dates')) + (s.transit ? ' · transit' : '');
       const lab = `<b>${esc(s.place || (c ? c.name : 'Country?'))}</b><br>${esc(when)}`;
       if (markers[s.id].unbindTooltip) markers[s.id].unbindTooltip();
@@ -593,7 +591,7 @@
       }
       if (f === 'iso3') { s.iso3 = e.target.value; s.manualCountry = true; renderAll(); }
       else if (f === 'previous') { setPrevious(s, e.target.checked); renderAll(); }
-      else if (f === 'prevFrom' || f === 'prevTo') { s[f] = e.target.value; if (s.prevTo && s.prevFrom && s.prevTo < s.prevFrom) s.prevTo = ''; renderAll(); }
+      else if (f === 'prevYear') { s.prevYear = e.target.value; renderAll(); }
       else if (f === 'arrive' || f === 'depart') {
         s[f] = e.target.value;
         if (f === 'arrive' && s.depart && s.depart < s.arrive) s.depart = '';
@@ -625,12 +623,19 @@
     if ($('#detailed')) $('#detailed').addEventListener('change', updateReport);
     $$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
     $('#go-report').addEventListener('click', () => showTab('report'));
-    $('#download').addEventListener('click', download);
-    $('#copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($('#report').textContent); $('#copied').textContent = 'Copied'; }
-      catch (_) { const r = document.createRange(); r.selectNodeContents($('#report')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#copied').textContent = 'Selected – press Ctrl/Cmd+C'; }
-      setTimeout(() => { $('#copied').textContent = ''; }, 2500);
-    });
+    $('#go-path').addEventListener('click', () => showTab('pathogens'));
+    $('#download').addEventListener('click', () => download('pathogens'));
+    $('#download-itin').addEventListener('click', () => download('itinerary'));
+    const copier = (pre, msg) => async () => {
+      try { await navigator.clipboard.writeText($(pre).textContent); $(msg).textContent = 'Copied'; }
+      catch (_) { const r = document.createRange(); r.selectNodeContents($(pre)); getSelection().removeAllRanges(); getSelection().addRange(r); $(msg).textContent = 'Selected – press Ctrl/Cmd+C'; }
+      setTimeout(() => { $(msg).textContent = ''; }, 2500);
+    };
+    $('#copy').addEventListener('click', copier('#report', '#copied'));
+    $('#copy-itin').addEventListener('click', copier('#report-itin', '#copied-itin'));
+    // pathogen lists (tab and stop cards) appear only once the user confirms they are an infection specialist
+    $('#specialist').addEventListener('change', e => { setSpecialist(e.target.checked); });
+    setSpecialist(false);
     $('#data-country').addEventListener('change', renderDataTable);
     $('#export-expanded').addEventListener('click', exportExpanded);
   }
@@ -638,30 +643,47 @@
   function showTab(name) {
     $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     $$('.tab').forEach(t => { t.hidden = t.id !== 'tab-' + name; });
-    if (name === 'report') updateReport();
+    if (name === 'report' || name === 'pathogens') updateReport();
+  }
+  function setSpecialist(on) {
+    state.specialist = !!on;
+    $('#specialist').checked = !!on;
+    document.body.classList.toggle('specialist', !!on);
+    $('#path-content').hidden = !on;
+    updateReport();
   }
 
   // ---------- report ----------
-  function currentText() {
+  function currentText(part) {
     const res = FRT.analyse(db, state, todayISO());
     const now = new Date();
     const stamp = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
-    return { res, text: FRT.renderText(db, state, res, { now: stamp, detailed: !!($('#detailed') && $('#detailed').checked) }) };
+    const detailed = part === 'pathogens' && !!($('#detailed') && $('#detailed').checked);
+    return { res, text: FRT.renderText(db, state, res, { now: stamp, part, detailed }) };
   }
   function updateReport() {
     if (!db) return;
-    const { res, text } = currentText();
-    $('#report').textContent = state.stops.length ? text : 'Add at least one place stayed to build the report.';
-    renderTimeline(res);
-    $('#report-count').textContent = res.summary.length ? res.summary.length : '';
-    $('#report-count').className = 'badge' + (res.hcid.length ? ' warn' : '');
+    const empty = 'Add at least one place stayed to build the report.';
+    const itin = currentText('itinerary');
+    $('#report-itin').textContent = state.stops.length ? itin.text : empty;
+    const res = itin.res;
+    if (state.specialist) {
+      $('#report').textContent = state.stops.length ? currentText('pathogens').text : empty;
+      renderTimeline(res);
+      $('#report-count').textContent = res.summary.length ? res.summary.length : '';
+      $('#report-count').className = 'badge' + (res.hcid.length ? ' warn' : '');
+    } else {
+      $('#report').textContent = ''; $('#timeline').innerHTML = '';
+      $('#report-count').textContent = ''; $('#report-count').className = 'badge';
+    }
   }
-  function download() {
-    const { text } = currentText();
+  function download(part) {
+    if (part === 'pathogens' && !state.specialist) return;
+    const { text } = currentText(part);
     const blob = new Blob([text.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `travel-exposure-history-${todayISO()}.txt`;
+    a.download = `${part === 'pathogens' ? 'possible-pathogens' : 'travel-itinerary'}-${todayISO()}.txt`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }

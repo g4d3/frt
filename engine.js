@@ -155,9 +155,8 @@
       } else e.country = h;
     });
     const expFor = pid => Array.from(new Set(db.rules.filter(r => r.pathogen === pid && r.exposure !== 'any').map(r => r.exposure)));
-    // previous travel: use the last day of the last month (the earliest it could have ended)
-    const monthEnd = ym => { const m = /^(\d{4})-(\d{2})/.exec(ym || ''); return m ? new Date(Date.UTC(+m[1], +m[2], 0)).toISOString().slice(0, 10) : ''; };
-    const D = s.previous ? dayNum(monthEnd(s.prevTo || s.prevFrom)) : (dayNum(s.depart) ?? dayNum(s.arrive)), O = dayNum(onset), T = dayNum(today);
+    // previous travel: year only, so use 31 December of that year (the latest it could have ended)
+    const D = s.previous ? (prevYear(s) ? dayNum(prevYear(s) + '-12-31') : null) : (dayNum(s.depart) ?? dayNum(s.arrive)), O = dayNum(onset), T = dayNum(today);
     return Object.values(by).map(e => {
       const w = e.p.window || 21; let win;
       if (D == null) win = { state: 'nodates', text: 'add dates to apply the ' + w + '-day window' };
@@ -250,18 +249,19 @@
   }
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function prevYear(s) { return String(s.prevYear || s.prevFrom || '').slice(0, 4); }
   function fmtMonth(ym) { const m = /^(\d{4})-(\d{2})/.exec(ym || ''); return m ? `${MONTHS[+m[2] - 1]} ${m[1]}` : '?'; }
   // "P1, P2…" for previous travel, "1, 2…" for the current trip
   function stopLabels(sorted) { let p = 0, c = 0; return sorted.map(s => s.previous ? 'P' + (++p) : String(++c)); }
   function stopDates(s, arrow) {
-    if (s.previous) return fmtMonth(s.prevFrom) + (s.prevTo && s.prevTo !== s.prevFrom ? ' to ' + fmtMonth(s.prevTo) : '');
+    if (s.previous) return prevYear(s) || '?';
     return `${s.arrive || '?'}${arrow || ' to '}${s.depart || '?'}`;
   }
   // Previous travel (month/year only) comes first, in date order, then the current trip.
   function sortStops(stops) {
     return stops.slice().sort((a, b) => {
       if (!!a.previous !== !!b.previous) return a.previous ? -1 : 1;
-      if (a.previous) { const x = a.prevFrom || '9999', y = b.prevFrom || '9999'; return x < y ? -1 : x > y ? 1 : 0; }
+      if (a.previous) { const x = prevYear(a) || '9999', y = prevYear(b) || '9999'; return x < y ? -1 : x > y ? 1 : 0; }
       const x = dayNum(a.arrive), y = dayNum(b.arrive);
       if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return x - y;
     });
@@ -290,7 +290,8 @@
     const wrap = (s, ind) => wrapText(s, 72 - ind).map(x => ' '.repeat(ind) + x);
     const expLab = id => { const e = db.expById[id] || {}; return e.short || e.label || id; };
     const flag = { early: 'onset sooner than usual incubation', late: 'outside usual incubation', before: 'onset before arrival' };
-    push('TRAVEL & EXPOSURE HISTORY');
+    const part = meta.part || 'both';
+    push(part === 'pathogens' ? 'POSSIBLE PATHOGENS BY PLACE' : 'TRAVEL & EXPOSURE HISTORY');
     push(`Generated: ${meta.now}   Exposure database version: ${db.version || 'unknown'}`);
     push('Lists POSSIBLE exposures by geography only.');
     push('');
@@ -307,10 +308,13 @@
       if (s.other) wrap('Other: ' + s.other, 3).forEach(push);
     };
     const prev = result.stops.filter(r => r.previous), cur = result.stops.filter(r => !r.previous);
-    if (prev.length) { push(''); push('PREVIOUS TRAVEL'); prev.forEach(itin); }
-    push('');
-    push(prev.length ? 'ITINERARY – THIS TRIP' : 'ITINERARY');
-    cur.forEach(itin);
+    if (part !== 'pathogens') {
+      if (prev.length) { push(''); push('PREVIOUS TRAVEL'); prev.forEach(itin); }
+      push('');
+      push(prev.length ? 'ITINERARY – THIS TRIP' : 'ITINERARY');
+      cur.forEach(itin);
+      if (part === 'itinerary') return L.join('\n') + '\n';
+    }
     // 2. detailed itinerary: possible pathogens and incubation periods
     push('');
     push('DETAILED ITINERARY – POSSIBLE PATHOGENS (INCUBATION)');
@@ -320,7 +324,7 @@
       push('');
       push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${stopDates(s)}${s.previous ? ' (previous travel)' : ''}${s.transit ? ' (transit only)' : ''}${ago}`);
       if (!c) return;
-      r.alerts.forEach(a => wrap('Current outbreak: ' + a.title, 3).forEach(push));
+      if (!s.previous) r.alerts.forEach(a => wrap('Current outbreak: ' + a.title, 3).forEach(push));
       if (r.hcid.length) {
         const nm = h => {
           const ins = h.areas.filter(a => a.inside === true);
@@ -593,6 +597,6 @@
     return { alerts, hcid, skipped };
   }
 
-  return { stopLabels, stopDates, fmtMonth, load, query, table, areasAt, feedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
+  return { prevYear, stopLabels, stopDates, fmtMonth, load, query, table, areasAt, feedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
     dayNum, sortStops, links, slug, TIMING_LABEL };
 })());

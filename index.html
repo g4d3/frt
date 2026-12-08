@@ -25,7 +25,8 @@
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="trip" aria-selected="true">Trip</button>
-    <button role="tab" data-tab="report" aria-selected="false">Report <span id="report-count" class="badge"></span></button>
+    <button role="tab" data-tab="report" aria-selected="false">Itinerary</button>
+    <button role="tab" data-tab="pathogens" aria-selected="false">Pathogens <span id="report-count" class="badge"></span></button>
     <button role="tab" data-tab="data" aria-selected="false">Data</button>
     <button role="tab" data-tab="about" aria-selected="false">About</button>
   </nav>
@@ -72,28 +73,47 @@
       <div id="empty" class="empty">
         <p><strong>Click the map where the traveller stayed.</strong> A box opens at the pin: enter the dates, press <em>Done</em>, then click the next place. Each place then appears here to tick its exposures. Add a separate pin for a notable day trip (a lake, a cave, a game park).</p>
       </div>
-      <div class="sticky-go"><button id="go-report">View report →</button></div>
+      <div class="sticky-go"><button id="go-report">Itinerary →</button></div>
     </div>
 
     <!-- REPORT -->
     <div class="tab" id="tab-report" hidden>
+      <p class="hint">Places, dates, map co-ordinates and activities – for the clerking note.</p>
       <div class="btns">
-        <button id="download">Download .txt</button>
-        <button id="copy" class="ghost">Copy text</button>
-        <label class="hint"><input type="checkbox" id="detailed"> Detailed version</label>
-        <a class="hint" href="#timeline">Incubation timeline ↓</a>
-        <span id="copied" class="hint" aria-live="polite"></span>
+        <button id="download-itin">Download .txt</button>
+        <button id="copy-itin" class="ghost">Copy text</button>
+        <span id="copied-itin" class="hint" aria-live="polite"></span>
       </div>
-      <pre id="report"></pre>
-      <section id="timeline" aria-label="Incubation timeline"></section>
+      <pre id="report-itin"></pre>
+      <div class="sticky-go"><button id="go-path">Pathogens →</button></div>
+    </div>
+
+    <!-- PATHOGENS (shown only after the user confirms they are an infection specialist) -->
+    <div class="tab" id="tab-pathogens" hidden>
+      <label class="gate"><input type="checkbox" id="specialist">
+        <span><b>I am an infection specialist</b> (or working with one) – show the possible pathogens.<small>This list is for specialist interpretation. It shows what is possible by geography and exposure, not what is likely.</small></span></label>
+      <div id="path-content" hidden>
+        <div class="btns">
+          <button id="download">Download .txt</button>
+          <button id="copy" class="ghost">Copy text</button>
+          <label class="hint"><input type="checkbox" id="detailed"> Detailed version</label>
+          <a class="hint" href="#timeline">Incubation timeline ↓</a>
+          <span id="copied" class="hint" aria-live="polite"></span>
+        </div>
+        <pre id="report"></pre>
+        <section id="timeline" aria-label="Incubation timeline"></section>
+      </div>
     </div>
 
     <!-- DATA -->
     <div class="tab" id="tab-data" hidden>
       <p>The tool reads five editable CSV files in <code>/data</code>. Database version: <strong id="db-version">–</strong></p>
       <div id="db-problems"></div>
+      <p class="gate-note hint">The country → exposure → pathogen rules are shown once <em>I am an infection specialist</em> is ticked on the Pathogens tab.</p>
+      <div class="gated">
       <label>Show rules for a country<select id="data-country"></select></label>
       <div id="data-table"></div>
+      </div>
       <p><button id="export-expanded" class="ghost">Download full country → exposure → pathogen table (CSV)</button></p>
     </div>
 
@@ -120,6 +140,7 @@
 
       <h2>Change log</h2>
       <ul class="changelog">
+        <li><b>8 Dec 2026</b> – Itinerary and Pathogens are now separate tabs; the pathogen list appears only after confirming you are an infection specialist. Previous travel records the year only.</li>
         <li><b>5 Dec 2026</b> – Incubation timeline in the Report tab; place search above the map; "Transit only" stops; "Report a problem" links per country. CDC malaria zones clipped to country borders with no overlaps. Default map now has English labels.</li>
         <li><b>4 Dec 2026</b> – Data spreadsheet imports: about 105 further pathogens and many new country–exposure links (data version 2026-12-04d). HCIDs are the default map layer; map stacks above the panels on narrow screens; Trip tab simplified (places and dates are entered at the pin).</li>
         <li><b>3 Dec 2026</b> – Previous travel (month and year) listed above the current trip in the report. New subtitle and About text.</li>
@@ -129,7 +150,7 @@
         <li><b>23 Nov 2026</b> – HCIDs by UKHSA country/area with categories, windows, reservoirs and vectors. CDC malaria zones for 34 countries. Marine toxins (CDC seafood map). Map layer selector; short report for clerking.</li>
         <li><b>22 Nov 2026</b> – First version: map pins, dates and exposures produce a .txt list of possible infections. Sub-national risk areas (e.g. valley fever, Lyme). Seed data from Thwaites &amp; Day NEJM 2017, BIA eosinophilia guideline 2025 and the FRT Quick Reference Guide v5.</li>
       </ul>
-      <p class="review"><b>Content last reviewed:</b> 5 December 2026 · <b>Next review due:</b> 5 March 2027 · <b>Data version:</b> <span id="about-version">–</span></p>
+      <p class="review"><b>Content last reviewed:</b> 8 December 2026 · <b>Next review due:</b> 8 March 2027 · <b>Data version:</b> <span id="about-version">–</span></p>
     </div>
   </section>
 </main>
@@ -146,14 +167,13 @@
       <button class="icon danger" data-act="del" title="Remove stop" aria-label="Remove stop">✕</button>
     </header>
     <label class="place-l">Place / area <small>(town, park, lake…)</small><input data-f="place" autocomplete="off"></label>
-    <label class="prev-l"><input type="checkbox" data-f="previous"> Previous travel <small>(month &amp; year only)</small></label>
+    <label class="prev-l"><input type="checkbox" data-f="previous"> Previous travel <small>(year only)</small></label>
     <div class="grid2 dates-exact">
       <label>Arrived<input type="date" data-f="arrive"></label>
       <label>Left<input type="date" data-f="depart"></label>
     </div>
     <div class="grid2 dates-month">
-      <label>From (month)<input type="month" data-f="prevFrom"></label>
-      <label>To <small>(optional)</small><input type="month" data-f="prevTo"></label>
+      <label>Year<input type="number" inputmode="numeric" min="1950" max="2100" step="1" placeholder="e.g. 2019" data-f="prevYear"></label>
     </div>
     <div class="alerts"></div>
     <details class="exp" open>
