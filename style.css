@@ -233,3 +233,8 @@ body:not(.specialist) .stop .preview{display:none}
 .gate small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 body:not(.specialist) .gated,body:not(.specialist) #export-expanded{display:none}
 body.specialist .gate-note{display:none}
+
+#paste-box{margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:8px 12px}
+#paste-box summary{cursor:pointer;font-weight:600}
+#paste-box textarea{width:100%;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:6px}
+.tabs [hidden]{display:none!important}

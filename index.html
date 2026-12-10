@@ -26,7 +26,7 @@
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="trip" aria-selected="true">Trip</button>
     <button role="tab" data-tab="report" aria-selected="false">Itinerary</button>
-    <button role="tab" data-tab="pathogens" aria-selected="false">Pathogens <span id="report-count" class="badge"></span></button>
+    <button role="tab" data-tab="pathogens" aria-selected="false" hidden>Pathogens <span id="report-count" class="badge"></span></button>
     <button role="tab" data-tab="data" aria-selected="false">Data</button>
     <button role="tab" data-tab="about" aria-selected="false">About</button>
   </nav>
@@ -85,13 +85,17 @@
         <span id="copied-itin" class="hint" aria-live="polite"></span>
       </div>
       <pre id="report-itin"></pre>
-      <div class="sticky-go"><button id="go-path">Pathogens →</button></div>
+      <details id="paste-box">
+        <summary>Paste an itinerary from an earlier visit</summary>
+        <p class="hint">Paste the itinerary text this site produced (e.g. copied back from the notes). The places, dates, co-ordinates and activities are rebuilt, replacing the current trip.</p>
+        <textarea id="paste-text" rows="8" spellcheck="false" placeholder="TRAVEL &amp; EXPOSURE HISTORY&#10;…&#10;ITINERARY&#10;1. 2026-11-01 to 2026-11-05 Kenya – Masai Mara (-1.500, 35.100)&#10;   Activities: Mosquitoes/midges"></textarea>
+        <div class="btns"><button id="paste-load">Load itinerary</button><span id="paste-msg" class="hint" aria-live="polite"></span></div>
+      </details>
+      <div class="sticky-go"><button id="go-path" hidden>Pathogens →</button></div>
     </div>
 
     <!-- PATHOGENS (shown only after the user confirms they are an infection specialist) -->
     <div class="tab" id="tab-pathogens" hidden>
-      <label class="gate"><input type="checkbox" id="specialist">
-        <span><b>I am an infection specialist</b>
       <div id="path-content" hidden>
         <div class="btns">
           <button id="download">Download .txt</button>
@@ -109,7 +113,7 @@
     <div class="tab" id="tab-data" hidden>
       <p>The tool reads five editable CSV files in <code>/data</code>. Database version: <strong id="db-version">–</strong></p>
       <div id="db-problems"></div>
-      <p class="gate-note hint">The country → exposure → pathogen rules are shown once <em>I am an infection specialist</em> is ticked on the Pathogens tab.</p>
+      <p class="gate-note hint">The country → exposure → pathogen rules are shown once <em>I am an infection specialist</em> is ticked on the About tab.</p>
       <div class="gated">
       <label>Show rules for a country<select id="data-country"></select></label>
       <div id="data-table"></div>
@@ -127,6 +131,9 @@
         <li>Geography is country-level, except where a <em>mapped risk area</em> has been drawn (choose <em>Mapped areas</em> above the map: e.g. valley fever in the south-west USA, malaria in Kruger or the Thai border provinces). In those countries a pin outside the area does not pick up that risk, and the report lists it under "Not at this pin". The outlines are rough: always check the area visited on NaTHNaC or the CDC maps.</li>
         <li>It is not a substitute for the ACDP VHF risk assessment, local guidance or specialist advice.</li>
       </ul>
+      <label class="gate"><input type="checkbox" id="specialist">
+        <span><b>I am an infection specialist</b> (or working with one) – show the possible pathogens.<small>This adds a Pathogens tab. The list is for specialist interpretation: it shows what is possible by geography and exposure, not what is likely.</small></span></label>
+
       <h2>Sources</h2>
       <ul class="refs">
         <li>Thwaites GE, Day NPJ. Approach to fever in the returning traveler. <i>N Engl J Med</i> 2017;376:548–60 (Tables 1–3).</li>
@@ -140,6 +147,7 @@
 
       <h2>Change log</h2>
       <ul class="changelog">
+        <li><b>10 Dec 2026</b> – The "infection specialist" tick-box moved to the About page; the Pathogens tab and button only appear once it is ticked. An itinerary produced by this site can be pasted back in (Itinerary tab) to rebuild the trip without re-dropping pins.</li>
         <li><b>8 Dec 2026</b> – Itinerary and Pathogens are now separate tabs; the pathogen list appears only after confirming you are an infection specialist. Previous travel records the year only.</li>
         <li><b>5 Dec 2026</b> – Incubation timeline in the Report tab; place search above the map; "Transit only" stops; "Report a problem" links per country. CDC malaria zones clipped to country borders with no overlaps. Default map now has English labels.</li>
         <li><b>4 Dec 2026</b> – Data spreadsheet imports: about 105 further pathogens and many new country–exposure links (data version 2026-12-04d). HCIDs are the default map layer; map stacks above the panels on narrow screens; Trip tab simplified (places and dates are entered at the pin).</li>
@@ -150,7 +158,7 @@
         <li><b>23 Nov 2026</b> – HCIDs by UKHSA country/area with categories, windows, reservoirs and vectors. CDC malaria zones for 34 countries. Marine toxins (CDC seafood map). Map layer selector; short report for clerking.</li>
         <li><b>22 Nov 2026</b> – First version: map pins, dates and exposures produce a .txt list of possible infections. Sub-national risk areas (e.g. valley fever, Lyme). Seed data from Thwaites &amp; Day NEJM 2017, BIA eosinophilia guideline 2025 and the FRT Quick Reference Guide v5.</li>
       </ul>
-      <p class="review"><b>Content last reviewed:</b> 8 December 2026 · <b>Next review due:</b> 8 March 2027 · <b>Data version:</b> <span id="about-version">–</span></p>
+      <p class="review"><b>Content last reviewed:</b> 10 December 2026 · <b>Next review due:</b> 10 March 2027 · <b>Data version:</b> <span id="about-version">–</span></p>
     </div>
   </section>
 </main>

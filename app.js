@@ -633,6 +633,7 @@
     };
     $('#copy').addEventListener('click', copier('#report', '#copied'));
     $('#copy-itin').addEventListener('click', copier('#report-itin', '#copied-itin'));
+    $('#paste-load').addEventListener('click', loadPasted);
     // pathogen lists (tab and stop cards) appear only once the user confirms they are an infection specialist
     $('#specialist').addEventListener('change', e => { setSpecialist(e.target.checked); });
     setSpecialist(false);
@@ -650,7 +651,84 @@
     $('#specialist').checked = !!on;
     document.body.classList.toggle('specialist', !!on);
     $('#path-content').hidden = !on;
+    $('[data-tab="pathogens"]').hidden = !on;          // no Pathogens tab or button unless ticked
+    $('#go-path').hidden = !on;
+    if (!on && !$('#tab-pathogens').hidden) showTab('about');
     updateReport();
+  }
+
+  // ---------- paste an itinerary produced by this site back in (no need to re-drop pins) ----------
+  function parseItinerary(text) {
+    const lines = text.replace(/\r/g, '').split('\n');
+    const out = { stops: [], onset: '', returned: '', notes: '', skipped: [] };
+    const byLabel = {};
+    db.exposures.forEach(e => { [e.short, e.label, e.id].filter(Boolean).forEach(l => { byLabel[l.toLowerCase()] = e.id; }); });
+    let cur = null, field = null, prevSection = false;
+    const flush = () => {
+      if (!cur) return;
+      const acts = cur._acts.join(' ').trim();
+      if (acts && !/^(none recorded|transit only)$/i.test(acts)) acts.split(/;\s*/).forEach(a => {
+        const id = byLabel[a.trim().toLowerCase()]; if (id) cur.exposures.push(id); else if (a.trim()) out.skipped.push('activity "' + a.trim() + '"');
+      });
+      cur.other = cur._other.join(' ').trim(); delete cur._acts; delete cur._other;
+      out.stops.push(cur); cur = null;
+    };
+    for (let raw of lines) {
+      const ln = raw.trim();
+      if (/^DETAILED ITINERARY|^POSSIBLE PATHOGENS/i.test(ln)) break;           // stop at the pathogen section if pasted too
+      if (!ln) { field = null; continue; }
+      let m;
+      if ((m = /^Fever onset:\s*(\d{4}-\d{2}-\d{2})?.*?Returned to UK:\s*(\d{4}-\d{2}-\d{2})?/i.exec(ln))) { out.onset = m[1] || ''; out.returned = m[2] || ''; continue; }
+      if (/^PREVIOUS TRAVEL$/i.test(ln)) { flush(); prevSection = true; continue; }
+      if (/^ITINERARY/i.test(ln)) { flush(); prevSection = false; continue; }
+      if ((m = /^Notes:\s*(.*)$/i.exec(ln)) && !cur) { out.notes = m[1]; field = 'notes'; continue; }
+      if ((m = /^(P?\d+)\.\s+(.*)$/.exec(ln))) {
+        flush();
+        let rest = m[2], previous = /^P/.test(m[1]) || prevSection, arrive = '', depart = '', prevYear = '';
+        let d;
+        if ((d = /^(\d{4}-\d{2}-\d{2}|\?) to (\d{4}-\d{2}-\d{2}|\?)\s+(.*)$/.exec(rest))) { arrive = d[1] === '?' ? '' : d[1]; depart = d[2] === '?' ? '' : d[2]; rest = d[3]; previous = false; }
+        else if ((d = /^(\d{4}|\?)\s+(.*)$/.exec(rest))) { prevYear = d[1] === '?' ? '' : d[1]; rest = d[2]; previous = true; }
+        cur = { raw: rest, previous, arrive, depart, prevYear, exposures: [], _acts: [], _other: [] };
+        field = 'head'; continue;
+      }
+      if (cur && (m = /^Activities:\s*(.*)$/i.exec(ln))) { cur._acts.push(m[1]); field = 'acts'; continue; }
+      if (cur && (m = /^Other:\s*(.*)$/i.exec(ln))) { cur._other.push(m[1]); field = 'other'; continue; }
+      if (cur && field === 'head') { cur.raw += ' ' + ln; continue; }
+      if (cur && field === 'acts') { cur._acts.push(ln); continue; }
+      if (cur && field === 'other') { cur._other.push(ln); continue; }
+      if (field === 'notes') { out.notes += ' ' + ln; continue; }
+    }
+    flush();
+    // "Country – Place (transit only) (lat, lng)" or "(no map pin)"
+    out.stops.forEach(st => {
+      let r = st.raw.trim(), m;
+      st.lat = st.lng = null;
+      if ((m = /\((-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\)\s*$/.exec(r))) { st.lat = +m[1]; st.lng = +m[2]; r = r.slice(0, m.index).trim(); }
+      else r = r.replace(/\(no map pin\)\s*$/i, '').trim();
+      if (/\(transit only\)$/i.test(r)) { st.transit = true; r = r.replace(/\(transit only\)$/i, '').trim(); }
+      const dash = r.indexOf(' – ');
+      const cname = (dash >= 0 ? r.slice(0, dash) : r).trim();
+      st.place = dash >= 0 ? r.slice(dash + 3).trim() : '';
+      const c = db.byName[cname.toLowerCase()];
+      st.iso3 = c ? c.iso3 : (st.lat != null ? detect(st.lat, st.lng) : '');
+      if (!st.iso3) out.skipped.push('country "' + cname + '"');
+      delete st.raw;
+    });
+    return out;
+  }
+  function loadPasted() {
+    const msg = $('#paste-msg'), txt = $('#paste-text').value;
+    if (!txt.trim()) { msg.textContent = 'Paste the itinerary text first.'; return; }
+    const r = parseItinerary(txt);
+    if (!r.stops.length) { msg.textContent = 'No places found – paste the text from "ITINERARY" onwards.'; return; }
+    state.stops = r.stops.map(st => Object.assign(st, { id: nextId++, areas: st.lat != null ? areasAt(st.lat, st.lng) : [], manualCountry: true }));
+    state.onset = r.onset; state.returned = r.returned; state.notes = r.notes;
+    $('#onset').value = state.onset; $('#returned').value = state.returned; $('#notes').value = state.notes;
+    renderAll();
+    const pinned = state.stops.filter(s => s.lat != null);
+    if (map && pinned.length && map.fitBounds && window.L && L.latLngBounds) map.fitBounds(L.latLngBounds(pinned.map(s => [s.lat, s.lng])), { padding: [40, 40], maxZoom: 7 });
+    msg.textContent = `Loaded ${state.stops.length} place${state.stops.length > 1 ? 's' : ''}` + (r.skipped.length ? ` – not recognised: ${r.skipped.join(', ')}` : '.');
+    $('#paste-text').value = '';
   }
 
   // ---------- report ----------
