@@ -122,14 +122,30 @@ th{background:var(--teal-2);position:sticky;top:0}
 @media (max-width:1100px),(orientation:portrait){
   body{height:auto}
   .layout{display:block}
-  .mapwrap{height:55vh;border-right:0;border-bottom:1px solid var(--line)}
+  .mapwrap{height:60vh;border-right:0;border-bottom:1px solid var(--line)}
   .panel{overflow:visible}
-  .top{padding-top:10px}
-  .tabs button{padding:8px 12px}
+  /* compact header: drop the tagline, shrink title and tabs */
+  .top{padding-top:6px;gap:4px 12px}
+  .top h1{font-size:17px}
+  .top p{display:none}
+  .tabs button{padding:6px 10px;font-size:14px;min-height:40px}
+  .apps button{min-height:38px;font-size:15px}
 }
 @media (max-width:520px){
   .grid2{grid-template-columns:minmax(0,1fr)}
   fieldset{grid-template-columns:minmax(0,1fr)}
+  /* even tighter on a phone */
+  .top h1{font-size:16px}
+  .tabs button{padding:5px 8px;font-size:13px;min-height:38px}
+  .apps button{min-height:34px;font-size:13.5px;letter-spacing:0}
+  /* map key: much smaller, hide the long explanation */
+  .legend{max-width:150px;font-size:11px;line-height:1.4;padding:5px 7px}
+  .legend small{display:none}
+  .legend b{font-size:11px}
+  /* hide the long instruction above the map */
+  .maptools span.hint:not(#feed-status){display:none}
+  #place-search input{min-height:38px}
+  #place-search button{min-height:38px;padding:4px 10px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.stop{transition:none}}
 @media print{.apps,.top,.mapwrap,.btns,.sticky-go{display:none}.layout{display:block}#report{border:0}}
