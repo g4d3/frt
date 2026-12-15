@@ -254,3 +254,6 @@ body.specialist .gate-note{display:none}
 #paste-box summary{cursor:pointer;font-weight:600}
 #paste-box textarea{width:100%;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:6px}
 .tabs [hidden]{display:none!important}
+
+/* country is detected from the pin; no dropdown in the popup */
+.pinform .pf-head select{display:none}
