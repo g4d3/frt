@@ -72,9 +72,9 @@ details.exp summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:15px
 details.exp summary small{font-weight:400;color:var(--muted)}
 fieldset{border:0;margin:0 0 10px;padding:0}
 legend{font-size:12px;font-weight:700;color:var(--muted);text-transform:none;padding:0;margin-bottom:4px}
-fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}
+fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 14px;row-gap:2px}
 fieldset legend{grid-column:1/-1}
-.chk{display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:6px;font-weight:400;font-size:14px;line-height:1.25;color:var(--muted);cursor:pointer;min-height:40px}
+.chk{display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px;border-radius:6px;font-weight:400;font-size:13px;line-height:1.2;color:var(--muted);cursor:pointer;min-height:0}
 .chk input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--teal)}
 .chk span{flex:1}
 .chk.rel{color:var(--ink)}
