@@ -54,6 +54,7 @@ Raw data is at `countries.csv`, `exposures.csv`, `pathogens.csv`, `exposure_map.
 ## 4. Outbreak feed this site reads from the partner (config.js → `outbreakFeed`)
 
 The FRT tool reads JSON in this shape. Field names in brackets are also accepted.
+The URL can instead point at the Outbreak Watch page itself (HTML): the tool extracts the SNAPSHOT block between the /*OUTBREAKS-START*/ and /*OUTBREAKS-END*/ markers, reads it in the shape in section 5, and flags feed rows STALE 8 days after the snapshot date. Feed alerts replace a hand-kept alerts.csv row for the same country+pathogen; hand-kept hcid_risk.csv rows win, so the feed only adds HCID listings not already shown.
 
 ```json
 {
