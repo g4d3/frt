@@ -6,9 +6,9 @@ window.FRT_CONFIG = {
     url: 'https://outbreak-watch.github.io/',
     embed: true       // true = show their site inside this page; false = just a link
   },
-  // Live outbreak feed (JSON) from the partner's API. Adds to alerts.csv / hcid_risk.csv: outbreaks appear in the report
+  // Live outbreak feed from the partner (JSON, or their HTML page with a SNAPSHOT block). Adds to alerts.csv / hcid_risk.csv: outbreaks appear in the report
   // (and HCID outbreaks also on the HCID map layer). Leave '' to use the local files only.
-  outbreakFeed: '',   // e.g. 'https://outbreak-watch.github.io/snapshot.json' once they publish it
+  outbreakFeed: 'https://outbreak-watch.github.io/index.html',   // Outbreak Watch page: the SNAPSHOT block is parsed out of the HTML. A plain JSON feed URL works too (see API.md).
   feedTimeoutMs: 6000,
   // Where 'Report a problem' links go (a new GitHub issue on your repo)
   issuesUrl: 'https://github.com/g4d3/frt/issues/new'
