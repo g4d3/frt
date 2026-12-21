@@ -60,10 +60,16 @@
     const label = (CFG.partner && CFG.partner.name) || 'Outbreak watch';
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), CFG.feedTimeoutMs || 6000);
-      const json = await fetch(url, { signal: ctl.signal, cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-      clearTimeout(t);
-      const rows = typeof CFG.mapFeed === 'function' ? CFG.mapFeed(json, db) : FRT.feedRows(db, json, label);
-      raw.alerts = raw.alerts.concat(rows.alerts || []);
+      const text = await fetch(url, { signal: ctl.signal, cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });      clearTimeout(t);
+      // A JSON feed is parsed directly; an HTML page (Outbreak Watch) has its SNAPSHOT block extracted.
+      const isHTML = /^\s*</.test(text);
+      const json = isHTML ? null : JSON.parse(text);
+      const rows = typeof CFG.mapFeed === 'function' ? CFG.mapFeed(json || text, db)
+        : isHTML ? FRT.feedFromHTML(db, text, label) : FRT.feedRows(db, json, label);
+      // Feed alerts are fresher than hand-kept alerts.csv: drop a manual row for the same country+pathogen.
+      // Hand-kept hcid_risk.csv rows win instead (see engine.js feedRows), so the feed only adds new HCID listings.
+      const feedKeys = new Set((rows.alerts || []).filter(a => a.pathogen).map(a => a.where + '|' + a.pathogen));
+      raw.alerts = raw.alerts.filter(a => !(a.pathogen && feedKeys.has(a.where + '|' + a.pathogen))).concat(rows.alerts || []);
       raw.hcid = raw.hcid.concat(rows.hcid || []);
       db = FRT.buildDB(raw);
       db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: json.updated || json.asOf || '' };
