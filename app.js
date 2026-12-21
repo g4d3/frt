@@ -66,7 +66,7 @@
       raw.alerts = raw.alerts.concat(rows.alerts || []);
       raw.hcid = raw.hcid.concat(rows.hcid || []);
       db = FRT.buildDB(raw);
-      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: json.updated || json.asOf || '' };
+      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: (json && (json.updated || json.asOf)) || '' };
       if (el) el.textContent = `Outbreaks: live from ${label}${db.feed.updated ? ' (updated ' + String(db.feed.updated).slice(0, 16).replace('T', ' ') + ')' : ''} + local list`;
     } catch (e) {
       console.warn('outbreak feed failed', e);
@@ -322,7 +322,7 @@
       '<div><i style="background:#a466ae;opacity:.6"></i>CDC: chemoprophylaxis, rural areas</div>' +
       '<div><i style="background:#f0a04b;opacity:.6"></i>CDC: mosquito avoidance only</div>' +
       '<small>Where a CDC map exists (34 countries) only its zones are shown, clipped to the country border. Zones traced from CDC maps – verify on NaTHNaC/CDC.</small>',
-    hcid: '<b>HCIDs (UKHSA)</b>' +
+    hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
       '<div><i style="background:#7a1f5c;opacity:.5"></i>Country with an HCID listed</div>' +
       '<div><i class="area" style="border-color:#7a1f5c;background:#efdbe7"></i>Named HCID area</div>' +
       '<small>Where UKHSA lists an HCID – not a risk level. Pick one HCID in the list above the map; hover a country to see all its HCIDs. "All" leaves out avian influenza (listed in most countries; still in the report).</small>',
@@ -527,7 +527,7 @@
       const exNames = Array.from(new Set(res.excluded.map(x => db.pathogens[x.pathogen].name)));
       const ex = exNames.length ? `<div class="excl"><b>Not at this pin</b> (other parts of ${esc(c.name)}): ${exNames.map(esc).join(', ')}</div>` : '';
       const shortLab = id => { const e = db.expById[id] || {}; return e.short || e.label || id; };
-      const hc = res.hcid.length ? `<div class="hcidbox"><div class="pv-head">HCIDs reported by UKHSA in ${esc(c.name)} <small>(listed, not a risk estimate)</small></div><ul>${res.hcid.map(h => {
+      const hc = res.hcid.length ? `<div class="hcidbox"><div class="pv-head">HCIDs reported by UKHSA in ${esc(c.name)} <small>(UKHSA + current outbreaks; listed, not a risk estimate)</small></div><ul>${res.hcid.map(h => {
         const cat = h.country ? `${esc(h.country.category_text)}, ${esc(h.country.last_reported)}` : '';
         const inArea = h.areas.filter(a => a.inside === true).map(a => `<div class="hc-area">Pin is inside: ${esc(a.name)}</div>`).join('');
         const outArea = h.areas.length && !h.areas.some(a => a.inside === true) ? `<div class="hc-area muted">${h.areas[0].inside === null ? 'No pin – areas' : 'Pin outside areas'}: ${h.areas.map(a => esc(a.name)).join('; ')}</div>` : '';
