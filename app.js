@@ -218,6 +218,8 @@
     L.control.layers(bases, null, { position: 'topright', collapsed: true }).addTo(map);
     map.on('click', e => addStop(e.latlng.wrap()));
     addLegend();
+    map.on('popupopen',  () => { if (legendDiv) legendDiv.style.display = 'none'; });
+    map.on('popupclose', () => { if (legendDiv) legendDiv.style.display = ''; });
     drawAreas();
     loadBoundaries();
   }
