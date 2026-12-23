@@ -402,7 +402,6 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
     state.stops.push(s);
     renderAll();
     const card = $(`.stop[data-id="${s.id}"]`);
-    if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); card.classList.add('flash'); }
     showTab('trip');
     if (latlng) openPinForm(s);
     else if (card) { const f = $('[data-f="iso3"]', card); if (f) f.focus(); }
@@ -456,7 +455,7 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
     $('[data-pf-del]', f).addEventListener('click', () => { m.closePopup(); state.stops = state.stops.filter(x => x !== s); renderAll(); });
     if (m.unbindPopup) m.unbindPopup();
     m.bindPopup(f, { className: 'pinpop', minWidth: 240, maxWidth: 280, autoClose: true, closeOnClick: false, autoPanPadding: [20, 20] }).openPopup();
-    setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevYear"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus(); }, 50);
+    setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevYear"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus({ preventScroll: true }); }, 50);
   }
   function stopById(id) { return state.stops.find(s => s.id === +id); }
 
