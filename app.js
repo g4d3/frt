@@ -11,12 +11,15 @@
   const FILES = { countries: D + 'countries.csv', exposures: D + 'exposures.csv', pathogens: D + 'pathogens.csv',
     rules: D + 'exposure_map.csv', alerts: D + 'alerts.csv', hcid: D + 'hcid_risk.csv' };
   // Preferred source is the local GeoJSON keyed by ISO3 (properties.iso3), built from the same
-  // Natural Earth 50m data with a territory->sovereign crosswalk. The TopoJSON sources remain as
-  // fallbacks and keep the original numeric-id/name matching.
+  // Natural Earth 50m data with a territory->sovereign crosswalk and the project Crimea policy.
+  // TopoJSON sources remain as fallbacks with numeric-id/name matching, but without those policies.
   const BOUNDARIES = [D + 'countries-iso3.geojson', D + 'countries-50m.json', 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'];
   // French overseas departments sit inside France's polygon in Natural Earth: split them out.
   const OVERSEAS = [['GUF', 2, 6, -55, -51.5], ['MTQ', 14.3, 15, -61.3, -60.7], ['GLP', 15.8, 16.6, -61.9, -60.9],
     ['REU', -21.5, -20.8, 55.1, 55.9], ['MYT', -13.1, -12.6, 44.9, 45.4]];
+  // Last-resort snap for pins just outside the generalized 50m coastline. Normal polygon hits
+  // always win. This is approximate: a near-shore sea/lake pin can snap to the nearest country.
+  const COASTAL_TOLERANCE_KM = 5;
 
   let db, map, boundaryLayer, areaLayer, features = [], areaFeatures = [];
   const state = { stops: [], onset: '', returned: '', notes: '' };
@@ -262,6 +265,8 @@
   // Surface boundary gaps on the Data tab instead of failing silently: features with no country
   // match, and countries.csv rows with no polygon (a pin there cannot register a country).
   function reportBoundaryGaps() {
+    const isoKeyed = features.some(f => f.properties && f.properties.iso3);
+    if (!isoKeyed) db.problems.push('Map boundaries: ISO3 GeoJSON not loaded; fallback sources do not include the territory crosswalk or project Crimea policy');
     const unmatched = features.filter(f => !f.country).map(f => (f.properties && f.properties.name) || String(f.id));
     const covered = new Set(features.map(f => f.country && f.country.iso3).filter(Boolean));
     const noPolygon = db.countries.filter(c => !covered.has(c.iso3)).map(c => c.name + ' (' + c.iso3 + ')');
@@ -401,6 +406,36 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
   }
   function inPoly(x, y, poly) { return inRing(x, y, poly[0]) && !poly.slice(1).some(h => inRing(x, y, h)); }
   function polysOf(g) { return g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []; }
+  function lngDelta(a, b) { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+  // Squared equirectangular distance from a point to a segment, adequate for this 5 km local snap.
+  // Longitude differences are wrapped so segments and queries near the antimeridian behave sanely.
+  function segmentDistanceSqKm(lat, lng, a, b) {
+    const kx = 111.320 * Math.cos(lat * Math.PI / 180), ky = 110.574;
+    const px = lngDelta(lng, a[0]) * kx, py = (lat - a[1]) * ky;
+    const dx = lngDelta(b[0], a[0]) * kx, dy = (b[1] - a[1]) * ky;
+    const lenSq = dx * dx + dy * dy;
+    const t = lenSq ? Math.max(0, Math.min(1, (px * dx + py * dy) / lenSq)) : 0;
+    const x = px - t * dx, y = py - t * dy;
+    return x * x + y * y;
+  }
+  function nearestCoastalCountry(lat, lng, maxKm) {
+    const latPad = maxKm / 110.574;
+    const lngPad = maxKm / (111.320 * Math.max(0.05, Math.cos(lat * Math.PI / 180)));
+    let best = null, bestSq = maxKm * maxKm;
+    for (const f of features) {
+      if (!f.country) continue;
+      const b = f.bbox;
+      const lngNear = [lng - 360, lng, lng + 360].some(x => x >= b[0] - lngPad && x <= b[2] + lngPad);
+      if (!lngNear || lat < b[1] - latPad || lat > b[3] + latPad) continue;
+      for (const poly of polysOf(f.geometry)) for (const ring of poly) {
+        for (let i = 1; i < ring.length; i++) {
+          const dSq = segmentDistanceSqKm(lat, lng, ring[i - 1], ring[i]);
+          if (dSq < bestSq) { bestSq = dSq; best = f.country; }
+        }
+      }
+    }
+    return best;
+  }
   function areasAt(lat, lng) {
     if (lat == null) return [];
     return areaFeatures.filter(f => { const b = f.bbox;
@@ -418,7 +453,9 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
       const o = OVERSEAS.find(([, a, b, c, d]) => lat >= a && lat <= b && lng >= c && lng <= d);
       if (o && db.byIso[o[0]]) return o[0];
     }
-    return found ? found.iso3 : '';
+    if (found) return found.iso3;
+    const coastal = nearestCoastalCountry(lat, lng, COASTAL_TOLERANCE_KM);
+    return coastal ? coastal.iso3 : '';
   }
 
   // ---------- stops ----------

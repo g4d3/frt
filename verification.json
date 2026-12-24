@@ -1,0 +1,100 @@
+{
+  "baseMainCommit": "144ae0a0b228346d519707979d3fe39056149ee1",
+  "sourceTopoJSON": {
+    "features": 241,
+    "sha256Base64": "BDQs3B4wFrzX2xYw3pVoTWe3n+PIxGAyHoeu9GlQI5Q=",
+    "sha256Hex": "04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394"
+  },
+  "build": {
+    "outputFeatures": 245,
+    "distinctIso3": 224,
+    "unmatchedFeatures": [],
+    "repeatedBuildByteIdentical": true,
+    "geojsonMd5": "781ec825a15f001cc55ead4ee4c1a54e"
+  },
+  "geometry": {
+    "features": 245,
+    "distinctIso3": 224,
+    "unchangedFeatures": 243,
+    "movedPolygonBbox": [
+      32.507,
+      44.387,
+      36.575,
+      46.22
+    ],
+    "ringsChanged": 0,
+    "rusPolygons": [
+      99,
+      98
+    ],
+    "ukrPolygons": [
+      2,
+      3
+    ],
+    "md5": "781ec825a15f001cc55ead4ee4c1a54e",
+    "bytes": 1675419
+  },
+  "detection": {
+    "passed": 41,
+    "failed": 0,
+    "reportedPointNormal": "",
+    "reportedPointDetect": "UKR",
+    "inlandCrimeaNormal": "UKR",
+    "syntheticAntimeridianControl": {
+      "label": "Synthetic antimeridian prefilter control",
+      "lat": 0.5,
+      "lng": -179.99,
+      "want": "TST",
+      "got": "TST",
+      "pass": true,
+      "synthetic": true
+    }
+  },
+  "files": {
+    "INSTALL.md": {
+      "bytes": 5522,
+      "sha256": "810c546965373196675295e6f1fbdce49e996b184d08593b5e497a276b0bff1a",
+      "gitBlobSha1": "d5cc1cbd2f07ffee44f6a9098387c8b7401fc899"
+    },
+    "app.js": {
+      "bytes": 59304,
+      "sha256": "5594290787503c3327062e059f889ee4a54e1de3accc9dd25bee755bb1836bdf",
+      "gitBlobSha1": "4c8ede465629d6348729ea711e580bf7a2b572da"
+    },
+    "countries-iso3.geojson": {
+      "bytes": 1675419,
+      "sha256": "4c581cd0467c941e13b692b36dc3071d7bbcabd5358c9875978b39dd6a0fcba3",
+      "gitBlobSha1": "5a9d634e095491d5f4418bf21b24958ef36063a1"
+    },
+    "index.html": {
+      "bytes": 15134,
+      "sha256": "9ccdbaacb2480f6f0f9f2340da9fcb7d46076dd6577e72b8c3c93d0fcbeeddd6",
+      "gitBlobSha1": "87aca29bd7bd090b531cade314045f552a173e07"
+    },
+    "iso3-boundaries.patch": {
+      "bytes": 5901,
+      "sha256": "7c77fc1fde352aecab37a6dd9f0ea7b42389ffce9b282e684a29af1ac9141273",
+      "gitBlobSha1": "e8a1bc95b532e957ebaced9a0688a69f53c270de"
+    },
+    "scripts/build-boundaries.js": {
+      "bytes": 10103,
+      "sha256": "1c84dc3a05f735190a0b3d2938da6aee9a11f007d178483ef5cf6def32a686a6",
+      "gitBlobSha1": "1449b996ef3add8c48a8420e443f360067052490"
+    },
+    "scripts/features-match.csv": {
+      "bytes": 6320,
+      "sha256": "a75af731288c761f2553bef24b2b162bde24339852bfba5b2bcd844dd2a49ce3",
+      "gitBlobSha1": "2d498d99bad3adf4d8a81b22ffc5e353702828f1"
+    },
+    "scripts/regression-results.json": {
+      "bytes": 6180,
+      "sha256": "690aa15bfca8614a0d77a8e3ab35dc713fb35a74ee3d28d06b612fe4b2c1cb33",
+      "gitBlobSha1": "21eed178823c4b1fe2c8222d3c66ed02decc5039"
+    },
+    "scripts/test-regressions.js": {
+      "bytes": 4678,
+      "sha256": "5bd615028a8372310db1f4e34810307abd65f300ab6916521eb516d2654fd81e",
+      "gitBlobSha1": "99ac49943effca7fe3f80cb08bb1079bd72de236"
+    }
+  }
+}

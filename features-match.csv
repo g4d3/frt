@@ -1,0 +1,242 @@
+id,name,via,iso3
+716,Zimbabwe,iso_num,ZWE
+894,Zambia,iso_num,ZMB
+887,Yemen,iso_num,YEM
+704,Vietnam,iso_num,VNM
+862,Venezuela,iso_num,VEN
+336,Vatican,crosswalk,ITA
+548,Vanuatu,iso_num,VUT
+860,Uzbekistan,iso_num,UZB
+858,Uruguay,iso_num,URY
+583,Micronesia,iso_num,FSM
+584,Marshall Is.,iso_num,MHL
+580,N. Mariana Is.,crosswalk,USA
+850,U.S. Virgin Is.,iso_num,VIR
+316,Guam,iso_num,GUM
+016,American Samoa,iso_num,ASM
+630,Puerto Rico,iso_num,PRI
+840,United States of America,iso_num,USA
+239,S. Geo. and the Is.,crosswalk,GBR
+086,Br. Indian Ocean Ter.,crosswalk,GBR
+654,Saint Helena,iso_num,SHN
+612,Pitcairn Is.,crosswalk,GBR
+660,Anguilla,iso_num,AIA
+238,Falkland Is.,iso_num,FLK
+136,Cayman Is.,iso_num,CYM
+060,Bermuda,iso_num,BMU
+092,British Virgin Is.,iso_num,VGB
+796,Turks and Caicos Is.,iso_num,TCA
+500,Montserrat,iso_num,MSR
+832,Jersey,crosswalk,GBR
+831,Guernsey,crosswalk,GBR
+833,Isle of Man,crosswalk,GBR
+826,United Kingdom,iso_num,GBR
+784,United Arab Emirates,iso_num,ARE
+804,Ukraine,iso_num,UKR
+800,Uganda,iso_num,UGA
+795,Turkmenistan,iso_num,TKM
+792,Turkey,iso_num,TUR
+788,Tunisia,iso_num,TUN
+780,Trinidad and Tobago,iso_num,TTO
+776,Tonga,iso_num,TON
+768,Togo,iso_num,TGO
+626,Timor-Leste,iso_num,TLS
+764,Thailand,iso_num,THA
+834,Tanzania,iso_num,TZA
+762,Tajikistan,iso_num,TJK
+158,Taiwan,iso_num,TWN
+760,Syria,iso_num,SYR
+756,Switzerland,iso_num,CHE
+752,Sweden,iso_num,SWE
+748,eSwatini,iso_num,SWZ
+740,Suriname,iso_num,SUR
+728,S. Sudan,iso_num,SSD
+729,Sudan,iso_num,SDN
+144,Sri Lanka,iso_num,LKA
+724,Spain,iso_num,ESP
+410,South Korea,iso_num,KOR
+710,South Africa,iso_num,ZAF
+706,Somalia,iso_num,SOM
+undefined,Somaliland,name,SOM
+090,Solomon Is.,iso_num,SLB
+703,Slovakia,iso_num,SVK
+705,Slovenia,iso_num,SVN
+702,Singapore,iso_num,SGP
+694,Sierra Leone,iso_num,SLE
+690,Seychelles,iso_num,SYC
+688,Serbia,iso_num,SRB
+686,Senegal,iso_num,SEN
+682,Saudi Arabia,iso_num,SAU
+678,São Tomé and Principe,iso_num,STP
+674,San Marino,iso_num,SMR
+882,Samoa,iso_num,WSM
+670,St. Vin. and Gren.,iso_num,VCT
+662,Saint Lucia,iso_num,LCA
+659,St. Kitts and Nevis,iso_num,KNA
+646,Rwanda,iso_num,RWA
+643,Russia,iso_num,RUS
+642,Romania,iso_num,ROU
+634,Qatar,iso_num,QAT
+620,Portugal,iso_num,PRT
+616,Poland,iso_num,POL
+608,Philippines,iso_num,PHL
+604,Peru,iso_num,PER
+600,Paraguay,iso_num,PRY
+598,Papua New Guinea,iso_num,PNG
+591,Panama,iso_num,PAN
+585,Palau,iso_num,PLW
+586,Pakistan,iso_num,PAK
+512,Oman,iso_num,OMN
+578,Norway,iso_num,NOR
+408,North Korea,iso_num,PRK
+566,Nigeria,iso_num,NGA
+562,Niger,iso_num,NER
+558,Nicaragua,iso_num,NIC
+554,New Zealand,iso_num,NZL
+570,Niue,crosswalk,NZL
+184,Cook Is.,crosswalk,NZL
+528,Netherlands,iso_num,NLD
+533,Aruba,iso_num,ABW
+531,Curaçao,iso_num,CUW
+524,Nepal,iso_num,NPL
+520,Nauru,iso_num,NRU
+516,Namibia,iso_num,NAM
+508,Mozambique,iso_num,MOZ
+504,Morocco,iso_num,MAR
+732,W. Sahara,iso_num,ESH
+499,Montenegro,iso_num,MNE
+496,Mongolia,iso_num,MNG
+498,Moldova,iso_num,MDA
+492,Monaco,iso_num,MCO
+484,Mexico,iso_num,MEX
+480,Mauritius,iso_num,MUS
+478,Mauritania,iso_num,MRT
+470,Malta,iso_num,MLT
+466,Mali,iso_num,MLI
+462,Maldives,iso_num,MDV
+458,Malaysia,iso_num,MYS
+454,Malawi,iso_num,MWI
+450,Madagascar,iso_num,MDG
+807,Macedonia,iso_num,MKD
+442,Luxembourg,iso_num,LUX
+440,Lithuania,iso_num,LTU
+438,Liechtenstein,iso_num,LIE
+434,Libya,iso_num,LBY
+430,Liberia,iso_num,LBR
+426,Lesotho,iso_num,LSO
+422,Lebanon,iso_num,LBN
+428,Latvia,iso_num,LVA
+418,Laos,iso_num,LAO
+417,Kyrgyzstan,iso_num,KGZ
+414,Kuwait,iso_num,KWT
+undefined,Kosovo,name,XKX
+296,Kiribati,iso_num,KIR
+404,Kenya,iso_num,KEN
+398,Kazakhstan,iso_num,KAZ
+400,Jordan,iso_num,JOR
+392,Japan,iso_num,JPN
+388,Jamaica,iso_num,JAM
+380,Italy,iso_num,ITA
+376,Israel,iso_num,ISR
+275,Palestine,iso_num,PSE
+372,Ireland,iso_num,IRL
+368,Iraq,iso_num,IRQ
+364,Iran,iso_num,IRN
+360,Indonesia,iso_num,IDN
+356,India,iso_num,IND
+352,Iceland,iso_num,ISL
+348,Hungary,iso_num,HUN
+340,Honduras,iso_num,HND
+332,Haiti,iso_num,HTI
+328,Guyana,iso_num,GUY
+624,Guinea-Bissau,iso_num,GNB
+324,Guinea,iso_num,GIN
+320,Guatemala,iso_num,GTM
+308,Grenada,iso_num,GRD
+300,Greece,iso_num,GRC
+288,Ghana,iso_num,GHA
+276,Germany,iso_num,DEU
+268,Georgia,iso_num,GEO
+270,Gambia,iso_num,GMB
+266,Gabon,iso_num,GAB
+250,France,iso_num,FRA
+666,St. Pierre and Miquelon,iso_num,SPM
+876,Wallis and Futuna Is.,crosswalk,FRA
+663,St-Martin,crosswalk,FRA
+652,St-Barthélemy,crosswalk,FRA
+258,Fr. Polynesia,iso_num,PYF
+540,New Caledonia,iso_num,NCL
+260,Fr. S. Antarctic Lands,iso_num,ATF
+248,Åland,crosswalk,FIN
+246,Finland,iso_num,FIN
+242,Fiji,iso_num,FJI
+231,Ethiopia,iso_num,ETH
+233,Estonia,iso_num,EST
+232,Eritrea,iso_num,ERI
+226,Eq. Guinea,iso_num,GNQ
+222,El Salvador,iso_num,SLV
+818,Egypt,iso_num,EGY
+218,Ecuador,iso_num,ECU
+214,Dominican Rep.,iso_num,DOM
+212,Dominica,iso_num,DMA
+262,Djibouti,iso_num,DJI
+304,Greenland,iso_num,GRL
+234,Faeroe Is.,crosswalk,DNK
+208,Denmark,iso_num,DNK
+203,Czechia,iso_num,CZE
+undefined,N. Cyprus,name,CYP
+196,Cyprus,iso_num,CYP
+192,Cuba,iso_num,CUB
+191,Croatia,iso_num,HRV
+384,Côte d'Ivoire,iso_num,CIV
+188,Costa Rica,iso_num,CRI
+180,Dem. Rep. Congo,iso_num,COD
+178,Congo,iso_num,COG
+174,Comoros,iso_num,COM
+170,Colombia,iso_num,COL
+156,China,iso_num,CHN
+446,Macao,iso_num,MAC
+344,Hong Kong,iso_num,HKG
+152,Chile,iso_num,CHL
+148,Chad,iso_num,TCD
+140,Central African Rep.,iso_num,CAF
+132,Cabo Verde,iso_num,CPV
+124,Canada,iso_num,CAN
+120,Cameroon,iso_num,CMR
+116,Cambodia,iso_num,KHM
+104,Myanmar,iso_num,MMR
+108,Burundi,iso_num,BDI
+854,Burkina Faso,iso_num,BFA
+100,Bulgaria,iso_num,BGR
+096,Brunei,iso_num,BRN
+076,Brazil,iso_num,BRA
+072,Botswana,iso_num,BWA
+070,Bosnia and Herz.,iso_num,BIH
+068,Bolivia,iso_num,BOL
+064,Bhutan,iso_num,BTN
+204,Benin,iso_num,BEN
+084,Belize,iso_num,BLZ
+056,Belgium,iso_num,BEL
+112,Belarus,iso_num,BLR
+052,Barbados,iso_num,BRB
+050,Bangladesh,iso_num,BGD
+048,Bahrain,iso_num,BHR
+044,Bahamas,iso_num,BHS
+031,Azerbaijan,iso_num,AZE
+040,Austria,iso_num,AUT
+036,Australia,iso_num,AUS
+undefined,Indian Ocean Ter.,crosswalk,AUS
+334,Heard I. and McDonald Is.,crosswalk,AUS
+574,Norfolk Island,crosswalk,AUS
+036,Ashmore and Cartier Is.,iso_num,AUS
+051,Armenia,iso_num,ARM
+032,Argentina,iso_num,ARG
+028,Antigua and Barb.,iso_num,ATG
+024,Angola,iso_num,AGO
+020,Andorra,iso_num,AND
+012,Algeria,iso_num,DZA
+008,Albania,iso_num,ALB
+004,Afghanistan,iso_num,AFG
+undefined,Siachen Glacier,skipped,
+010,Antarctica,iso_num,ATA
+534,Sint Maarten,iso_num,SXM
