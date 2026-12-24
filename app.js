@@ -10,7 +10,10 @@
   const D = typeof window.DATA_DIR === 'string' ? window.DATA_DIR : 'data/';
   const FILES = { countries: D + 'countries.csv', exposures: D + 'exposures.csv', pathogens: D + 'pathogens.csv',
     rules: D + 'exposure_map.csv', alerts: D + 'alerts.csv', hcid: D + 'hcid_risk.csv' };
-  const BOUNDARIES = [D + 'countries-50m.json', 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'];
+  // Preferred source is the local GeoJSON keyed by ISO3 (properties.iso3), built from the same
+  // Natural Earth 50m data with a territory->sovereign crosswalk. The TopoJSON sources remain as
+  // fallbacks and keep the original numeric-id/name matching.
+  const BOUNDARIES = [D + 'countries-iso3.geojson', D + 'countries-50m.json', 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json'];
   // French overseas departments sit inside France's polygon in Natural Earth: split them out.
   const OVERSEAS = [['GUF', 2, 6, -55, -51.5], ['MTQ', 14.3, 15, -61.3, -60.7], ['GLP', 15.8, 16.6, -61.9, -60.9],
     ['REU', -21.5, -20.8, 55.1, 55.9], ['MYT', -13.1, -12.6, 44.9, 45.4]];
@@ -225,16 +228,25 @@
   }
 
   async function loadBoundaries() {
-    if (!window.topojson) return;
     for (const url of BOUNDARIES) {
       try {
         const r = await fetch(url); if (!r.ok) continue;
-        const topo = await r.json();
-        features = topojson.feature(topo, topo.objects.countries).features;
+        const json = await r.json();
+        const isTopo = json.type === 'Topology';
+        if (isTopo && !window.topojson) continue;
+        features = isTopo ? topojson.feature(json, json.objects.countries).features
+          : json.type === 'FeatureCollection' ? json.features : [];
+        if (!features.length) continue;
         features.forEach(f => { f.country = featureCountry(f); f.bbox = bbox(f.geometry); });
+        // Territories that share a country (Jersey -> GBR, French Guiana -> GUF split from France)
+        // are labelled with their own name in the tooltip.
+        const counts = {};
+        features.forEach(f => { const k = f.country && f.country.iso3; if (k) counts[k] = (counts[k] || 0) + 1; });
+        features.forEach(f => { f.shared = !!(f.country && counts[f.country.iso3] > 1); });
+        reportBoundaryGaps();
         // draw copies whose rings are "unwrapped" across the 180° line (Russia, Fiji, Alaska) – otherwise
         // Leaflet draws them as bands across the whole map. Detection still uses the original geometry.
-        const draw = features.filter(f => String(parseInt(f.id, 10)) !== '10')     // skip Antarctica
+        const draw = features.filter(f => String(parseInt(f.id, 10)) !== '10' && (!f.country || f.country.iso3 !== 'ATA'))     // skip Antarctica
           .map(f => ({ type: 'Feature', id: f.id, properties: f.properties, country: f.country, geometry: unwrapGeom(f.geometry) }));
         boundaryLayer = L.geoJSON({ type: 'FeatureCollection', features: draw }, {
           style: styleFeature,
@@ -242,9 +254,19 @@
         }).addTo(map);
         state.stops.forEach(s => { if (!s.manualCountry && !s.iso3 && s.lat != null) s.iso3 = detect(s.lat, s.lng); });
         renderAll();
+        renderData();
         return;
       } catch (e) { /* try next source */ }
     }
+  }
+  // Surface boundary gaps on the Data tab instead of failing silently: features with no country
+  // match, and countries.csv rows with no polygon (a pin there cannot register a country).
+  function reportBoundaryGaps() {
+    const unmatched = features.filter(f => !f.country).map(f => (f.properties && f.properties.name) || String(f.id));
+    const covered = new Set(features.map(f => f.country && f.country.iso3).filter(Boolean));
+    const noPolygon = db.countries.filter(c => !covered.has(c.iso3)).map(c => c.name + ' (' + c.iso3 + ')');
+    if (unmatched.length) db.problems.push('Map boundaries: no country match for ' + unmatched.join(', '));
+    if (noPolygon.length) db.problems.push('Map boundaries: no polygon for ' + noPolygon.join(', ') + ' – pins there will not register a country');
   }
   function unwrapRing(r) {
     const out = [r[0].slice()];
@@ -262,16 +284,22 @@
     return g;
   }
   function countryTip(f) {
-    const c = f.country; if (!c) return esc(f.properties.name || '');
+    const c = f.country; if (!c) return esc((f.properties && f.properties.name) || '');
+    // Shared countries (territories mapped to a sovereign) keep their own name in the tooltip.
+    const label = f.shared && f.properties && f.properties.name && f.properties.name !== c.name
+      ? f.properties.name + ' (' + c.name + ')' : c.name;
     const m = overlay();
     if (m === 'hcid') {
       const names = Array.from(new Set((db.hcidBy[c.iso3] || []).filter(h => h.show)
         .map(h => (db.pathogens[h.hcid] ? db.pathogens[h.hcid].name.split(' – ')[0].split(' (')[0] : h.hcid) + (h.area ? ' (area)' : ''))));
-      return `<b>${esc(c.name)}</b>` + (names.length ? '<br>' + names.map(esc).join('<br>') : '<br>No HCIDs listed');
+      return `<b>${esc(label)}</b>` + (names.length ? '<br>' + names.map(esc).join('<br>') : '<br>No HCIDs listed');
     }
-    return esc(c.name);
+    return esc(label);
   }
   function featureCountry(f) {
+    // ISO3-keyed GeoJSON (countries-iso3.geojson) needs no numeric-id or name matching.
+    const iso3 = f.properties && f.properties.iso3;
+    if (iso3 && db.byIso[iso3]) return db.byIso[iso3];
     if (f.id != null && db.byNum[String(parseInt(f.id, 10))]) return db.byNum[String(parseInt(f.id, 10))];
     const n = (f.properties && f.properties.name || '').toLowerCase();
     return db.byName[n] || null;
