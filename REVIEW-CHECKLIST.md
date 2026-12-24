@@ -5,24 +5,24 @@ Tick each item once you have checked it against a source you trust. Generated 23
 ## 1. Rules marked "Expert" (exposure_map.csv)
 
 - [ ] kfd · tick → kfd 
-- [ ] GLOBAL · tick → sfts 
-- [ ] KEN;ARE;CHL · mite → scrub – Sporadic reports only outside the Asia-Pacific ‘tsutsugamushi triangle’.
-- [ ] GLOBAL · dog → pasteurella 
-- [ ] GLOBAL · cat → pasteurella 
-- [ ] strep_suis · pig → strep_suis 
-- [ ] GLOBAL · pig → hev 
-- [ ] GLOBAL · raw_meat → hev – Pork, game, liver sausage (incl. Europe).
-- [ ] strep_suis · raw_meat → strep_suis – Raw pork / blood dishes.
-- [ ] GLOBAL · cruise_spa → legionella 
-- [ ] GLOBAL · cruise_spa → resp_viruses 
+- [/] GLOBAL · tick → sfts 
+- [/] KEN;ARE;CHL · mite → scrub – Sporadic reports only outside the Asia-Pacific ‘tsutsugamushi triangle’.
+- [/] GLOBAL · dog → pasteurella 
+- [/] GLOBAL · cat → pasteurella 
+- [/] strep_suis · pig → strep_suis 
+- [/] GLOBAL · pig → hev 
+- [/] GLOBAL · raw_meat → hev – Pork, game, liver sausage (incl. Europe).
+- [/] strep_suis · raw_meat → strep_suis – Raw pork / blood dishes.
+- [/] GLOBAL · cruise_spa → legionella 
+- [/] GLOBAL · cruise_spa → resp_viruses 
 
 ## 2. Pathogens with "Expert" sources (pathogens.csv)
 
-- [ ] Kyasanur Forest disease – incubation 3–8 d
-- [ ] Severe fever with thrombocytopenia syndrome (SFTS) – incubation 7–14 d (typically ~9 d)
-- [ ] Legionnaires' disease – incubation 2–10 d (up to 14)
-- [ ] Wound infection (Pasteurella, Capnocytophaga) – incubation 1–7 d
-- [ ] Streptococcus suis – incubation hours–7 d
+- [/] Kyasanur Forest disease – incubation 3–8 d
+- [/] Severe fever with thrombocytopenia syndrome (SFTS) – incubation 7–14 d (typically ~9 d)
+- [/] Legionnaires' disease – incubation 2–10 d (up to 14)
+- [/] Wound infection (Pasteurella, Capnocytophaga) – incubation 1–7 d
+- [/] Streptococcus suis – incubation hours–7 d
 
 ## 3. Country tags I drafted (countries.csv, tags / area_tags)
 
