@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel exposure history – fever in the returning traveller</title>
-<meta name="description" content="Map-based travel and exposure history tool for clinicians assessing fever in returning travellers.">
+<meta name="description" content="Educational map-based travel and exposure history tool for fever in returning travellers. Not for clinical application.">
+<meta name="author" content="Gavin Deas and Angus De Wilton">
+<link rel="canonical" href="https://g4d3.github.io/frt/">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="style.css?v=20261213">
+<link rel="stylesheet" href="style.css?v=20261224">
 </head>
 <body>
 <nav class="apps" aria-label="Tools">
@@ -14,6 +16,7 @@
   <button type="button" data-app="watch" aria-selected="false">Outbreak watch tool</button>
 </nav>
 <section id="app-watch" class="watch" hidden>
+  <p class="feed-warning watch-warning"><strong>Third-party draft service, not verified or approved for clinical use.</strong> The embedded Outbreak Watch site stores country and date entries in its own browser localStorage. Do not enter names, NHS numbers or other patient identifiers there. Its privacy and storage practices are separate from the FRT tab.</p>
   <div class="watch-bar"><a id="watch-open" target="_blank" rel="noopener" hidden>Open in a new window ↗</a></div>
   <iframe id="watch-frame" title="Outbreak watch tool" hidden></iframe>
   <p id="watch-missing" class="empty" hidden>The outbreak watch site has not been linked yet. Put its address in <code>config.js</code> (<code>partner.url</code>).</p>
@@ -31,6 +34,10 @@
     <button role="tab" data-tab="about" aria-selected="false">About</button>
   </nav>
 </header>
+<div id="currency-warning" class="feed-warning" role="alert">
+  <strong>Educational tool only: clinical review is incomplete.</strong> The local Ebola alert is behind ECDC's 23 December 2026 update. Nipah coverage in Telangana and the UKHSA HCID update of 24 December 2026 also await clinical review. Check the original sources and see the About tab before relying on any listing.
+</div>
+<div id="feed-warning" class="feed-warning" role="alert" hidden></div>
 
 <main class="layout">
   <section class="mapwrap" aria-label="Map">
@@ -56,7 +63,7 @@
   <section class="panel">
     <!-- TRIP -->
     <div class="tab" id="tab-trip">
-      <p class="privacy">Do not enter names, NHS numbers or other identifiers. Nothing is sent or stored: closing the tab clears it.</p>
+      <p class="privacy"><strong>Do not enter names, NHS numbers or other identifiers.</strong> FRT trip entries are held in memory only and clear on reload or when the tab closes. Network requests still occur: map tiles and boundaries, the Outbreak Watch feed, and place-search text sent to OpenStreetMap Nominatim when you search. GitHub issue links open an external site. The embedded Outbreak Watch tab has separate storage practices and currently stores country/date entries in its own localStorage.</p>
       <div class="grid2">
         <label>Fever onset date <small>(optional, for incubation timing)</small><input type="date" id="onset"></label>
         <label>Date returned to UK<input type="date" id="returned"></label>
@@ -111,7 +118,7 @@
 
     <!-- DATA -->
     <div class="tab" id="tab-data" hidden>
-      <p>The tool reads five editable CSV files in <code>/data</code>. Database version: <strong id="db-version">–</strong></p>
+      <p>The tool reads six editable CSV files at the site root: <code>countries.csv</code>, <code>exposures.csv</code>, <code>pathogens.csv</code>, <code>exposure_map.csv</code>, <code>alerts.csv</code> and <code>hcid_risk.csv</code>. Data version: <strong id="db-version">–</strong></p>
       <div id="db-problems"></div>
       <p class="gate-note hint">The country → exposure → pathogen rules are shown once <em>I am an infection specialist</em> is ticked on the About tab.</p>
       <div class="gated">
@@ -130,9 +137,14 @@
       <ul>
         <li>Geography is country-level, except where a <em>mapped risk area</em> has been drawn (choose <em>Mapped areas</em> above the map: e.g. valley fever in the south-west USA, malaria in Kruger or the Thai border provinces). In those countries a pin outside the area does not pick up that risk, and the report lists it under "Not at this pin". The outlines are rough: always check the area visited on NaTHNaC or the CDC maps.</li>
         <li>It is not a substitute for the ACDP VHF risk assessment, local guidance or specialist advice.</li>
+        <li>Country fills use generalized Natural Earth 1:50m geometry, while tile borders come from separate providers. An unmatched pin within 5 km of a generalized coastline may snap to the nearest country, so near-shore sea and lake pins can be approximate. Tuvalu has no polygon in this source; Siachen Glacier is deliberately unassigned. Crimea is assigned to Ukraine as an explicit project policy, not as a Natural Earth default.</li>
       </ul>
+      <h2>Data provenance and review status</h2>
+      <p>Local CSV rows and partner feed rows are labelled separately. Local HCID sources are principally UKHSA, but one area row is Expert (CDC plague maps) and one is ECDC; UKHSA, and those labels are preserved in reports and the Data tab. The Outbreak Watch snapshot dated 21 December 2026 calls itself <strong>draft for colleague feedback, not verified or approved for use</strong>. FRT keeps that warning on the site, stop cards, Data tab and downloaded reports. The current HTML feed also executes the partner's marked JavaScript block, so it remains a security trust boundary; a validated JSON feed is the preferred replacement.</p>
+      <p><strong>Clinical review is incomplete.</strong> All 308 local HCID rows were last checked on 23 November 2026 and need review against the UKHSA page updated 24 December 2026. Expert-sourced rows and hand-drawn areas remain listed in the <a href="REVIEW-CHECKLIST.md">review checklist</a>. Do not interpret a website review or mapping change as clinical sign-off.</p>
+      <p><strong>Current currency warnings:</strong> the local Ebola alert still contains an older case figure. ECDC's page updated 23 December 2026 reports 13,759 confirmed cases using data to 21 December. The current UKHSA page highlights a Nipah alert in Telangana, which is not represented in the existing area list. These items are flagged for named clinical review; the CSV and geometry files have not been silently changed. <a href="https://www.ecdc.europa.eu/en/ebola-outbreak-democratic-republic-congo-and-uganda">ECDC source</a> · <a href="https://www.gov.uk/guidance/high-consequence-infectious-disease-country-specific-risk">UKHSA source</a>.</p>
       <label class="gate"><input type="checkbox" id="specialist">
-        <span><b>I am an infection specialist</b> </small></span></label>
+        <span><b>I am an infection specialist</b></span></label>
 
       <h2>Sources</h2>
       <ul class="refs">
@@ -142,15 +154,18 @@
         <li><a href="https://travelhealthpro.org.uk/countries">NaTHNaC TravelHealthPro country information</a> and <a href="https://travelhealthpro.org.uk/outbreaks">outbreak surveillance</a>.</li>
         <li><a href="https://www.gov.uk/guidance/high-consequence-infectious-disease-country-specific-risk">UKHSA: HCID country-specific risk</a> · <a href="https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-2026">Outbreaks under monitoring</a> · <a href="https://www.gov.uk/guidance/imported-fever-service-ifs">Imported Fever Service</a>.</li>
         <li><a href="https://www.cdc.gov/yellow-book/hcp/preparing-international-travelers/yellow-fever-vaccine-and-malaria-prevention-information-by-country.html">CDC Yellow Book: yellow fever & malaria by country</a>.</li>
+        <li><a href="THIRD_PARTY_NOTICES.md">Third-party software, data and map notices</a> · <a href="GOVERNANCE.md">Governance, review and security notes</a>.</li>
       </ul>
       <p><a href="https://github.com/g4d3/frt/issues/new?labels=data&title=Data%20problem" target="_blank" rel="noopener">Report a problem with the data</a> (opens GitHub; please do not include patient details). Each place card also has a link for that country.</p>
 
       <h2>Change log</h2>
       <ul class="changelog">
+        <li><b>24 Dec 2026</b> - Public currency audit: rebuilt the obsolete downloadable ZIP, corrected the API table count and verification metadata, and added site, report and API warnings for incomplete clinical review. The Ebola alert and Nipah Telangana coverage are flagged for clinical re-review; clinical CSV and geometry files remain unchanged in this documentation release.</li>
+        <li><b>24 Dec 2026</b> - Governance and metadata update: draft partner rows are labelled in the interface and downloaded reports; local Expert and ECDC HCID sources are no longer relabelled as UKHSA; privacy wording now describes network requests and partner localStorage; README, API and review documentation were reconciled with the flat site layout; helper scripts moved to <code>scripts/</code>. Clinical review remains incomplete and the HCID re-review is pending.</li>
         <li><b>24 Dec 2026</b> - Crimea now registers to Ukraine under the project policy, and an otherwise unmatched pin within 5 km of a generalized coastline snaps to the nearest country. Normal polygon matches still take precedence; near-shore sea or lake pins can therefore be approximate.</li>
         <li><b>24 Dec 2026</b> - Map boundaries now keyed by ISO3 (countries-iso3.geojson): territories such as Jersey, Faeroe Is., Cook Is. and N. Mariana Is. register to their sovereign country, the French overseas departments are split out of France, and any boundary gaps are listed on the Data tab.</li>
         <li><b>21 Dec 2026</b> - HCID and outbreak information pulled from partner website "Outbreak Watch".</li>
-        <li><b>15 Dec 2026</b> - The country drop down box removed from county pin; Trip tab exposure condensed.</li>
+        <li><b>15 Dec 2026</b> - Trip tab exposure display condensed. Correction recorded 24 Dec: country selectors were not removed; they remain in the pin form and stop card so the detected country can be corrected manually.</li>
         <li><b>10 Dec 2026</b> – The "infection specialist" tick-box moved to the About page; the Pathogens tab and button only appear once it is ticked. An itinerary produced by this site can be pasted back in (Itinerary tab) to rebuild the trip without re-dropping pins.</li>
         <li><b>8 Dec 2026</b> – Itinerary and Pathogens are now separate tabs; the pathogen list appears only after confirming you are an infection specialist. Previous travel records the year only.</li>
         <li><b>5 Dec 2026</b> – Incubation timeline in the Report tab; place search above the map; "Transit only" stops; "Report a problem" links per country. CDC malaria zones clipped to country borders with no overlaps. Default map now has English labels.</li>
@@ -162,7 +177,7 @@
         <li><b>23 Nov 2026</b> – HCIDs by UKHSA country/area with categories, windows, reservoirs and vectors. CDC malaria zones for 34 countries. Marine toxins (CDC seafood map). Map layer selector; short report for clerking.</li>
         <li><b>22 Nov 2026</b> – First version: map pins, dates and exposures produce a .txt list of possible infections. Sub-national risk areas (e.g. valley fever, Lyme). Seed data from Thwaites &amp; Day NEJM 2017, BIA eosinophilia guideline 2025 and the FRT Quick Reference Guide v5.</li>
       </ul>
-      <p class="review"><b>Content last reviewed:</b> 10 December 2026 · <b>Next review due:</b> 10 March 2027 · <b>Data version:</b> <span id="about-version">–</span></p>
+      <p class="review"><b>Clinical review status:</b> incomplete; HCID rows last checked 23 November 2026, with re-review pending against the UKHSA update of 24 December 2026 · <b>Local Ebola alert:</b> source re-check required against ECDC's 23 December 2026 update · <b>Nipah Telangana coverage:</b> pending clinical review · <b>Next scheduled full review:</b> 10 March 2027 or earlier when sources change · <b>Data version:</b> <span id="about-version">–</span></p>
     </div>
   </section>
 </main>
@@ -200,9 +215,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="config.js?v=20261210"></script>
+<script src="config.js?v=20261224"></script>
 <script>window.DATA_DIR = '';</script>
-<script src="engine.js?v=20261210"></script>
-<script src="app.js?v=20261224b"></script>
+<script src="engine.js?v=20261224d"></script>
+<script src="app.js?v=20261224c"></script>
 </body>
 </html>

@@ -2,27 +2,90 @@
 
 Tick each item once you have checked it against a source you trust. Generated 23 Nov 2026.
 
+<!-- REVIEW-STATUS-START -->
+**Status reconciled 24 Dec 2026: NOT COMPLETE.** 141 unticked checklist items, 15 partial and 0 completed. These are checklist items, not a count of unique clinical concepts.
+
+| Area | Current evidence | Governance status |
+| --- | --- | --- |
+| HCID table | 308 rows; checked 2026-11-23 | Re-review pending against UKHSA's 24 Dec 2026 update |
+| Nipah geography | UKHSA highlights Telangana; existing areas cover West Bengal and Kerala | Clinical and geography review pending; no polygon invented |
+| Expert-sourced content | 40 pathogen rows, 21 exposure rules and 1 HCID row | Row-level review required; sections 1, 2 and 5 |
+| Country tags and map outlines | Manual items in sections 3 and 4 | Not signed off |
+| Local outbreak list | Local Ebola detail says `>11,000`; ECDC's 23 Dec page reports 13,759 confirmed cases using data to 21 Dec | Source re-check and named clinical review pending; review by 29 Dec does not establish currency |
+| Website and metadata | Reconciled 24 Dec 2026 | Administrative update only, not clinical approval |
+
+<!-- REVIEW-STATUS-END -->
+
 ## 1. Rules marked "Expert" (exposure_map.csv)
 
-- [ ] kfd · tick → kfd 
-- [/] GLOBAL · tick → sfts 
-- [/] KEN;ARE;CHL · mite → scrub – Sporadic reports only outside the Asia-Pacific ‘tsutsugamushi triangle’.
-- [/] GLOBAL · dog → pasteurella 
-- [/] GLOBAL · cat → pasteurella 
-- [/] strep_suis · pig → strep_suis 
-- [/] GLOBAL · pig → hev 
-- [/] GLOBAL · raw_meat → hev – Pork, game, liver sausage (incl. Europe).
-- [/] strep_suis · raw_meat → strep_suis – Raw pork / blood dishes.
-- [/] GLOBAL · cruise_spa → legionella 
-- [/] GLOBAL · cruise_spa → resp_viruses 
+Generated from every CSV row whose source contains `Expert`. Status values are preserved when this script is rerun.
+
+- [ ] kfd · tick → kfd; source: Expert
+- [/] GLOBAL · tick → sfts; source: Expert
+- [/] KEN;ARE;CHL · mite → scrub – Sporadic reports only outside the Asia-Pacific ‘tsutsugamushi triangle’.; source: Expert
+- [/] GLOBAL · dog → pasteurella; source: Expert
+- [/] GLOBAL · cat → pasteurella; source: Expert
+- [/] strep_suis · pig → strep_suis; source: Expert
+- [/] GLOBAL · pig → hev; source: Expert
+- [/] GLOBAL · raw_meat → hev – Pork, game, liver sausage (incl. Europe).; source: Expert
+- [/] strep_suis · raw_meat → strep_suis – Raw pork / blood dishes.; source: Expert
+- [/] GLOBAL · cruise_spa → legionella; source: Expert
+- [/] GLOBAL · cruise_spa → resp_viruses; source: Expert
+- [ ] lyme · tick → anaplasma; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] middle-east;arabian-peninsula;central-asia;south-asia;north-africa;MNG;CHN;BRA · horse → glanders; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] USA;CAN;caribbean;central-america;south-america · mosquito → alpha_enceph; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] AUS;PNG · mosquito → mve; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] AUS;PNG;pacific-islands · mosquito → rrv; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] FIN;SWE;RUS;ZAF · mosquito → sindbis; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] GLOBAL · livestock → orf; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] northern-europe;western-europe;southern-europe;eastern-europe · cat → orthopox – Cowpox; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] northern-europe;western-europe;southern-europe;eastern-europe · rodent → orthopox – Cowpox; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] IND;PAK;BGD;NPL;BRA · livestock → orthopox – Buffalopox / vaccinia-like; source: RIPL manual v31 Table 7 (test available); Expert (geography)
 
 ## 2. Pathogens with "Expert" sources (pathogens.csv)
 
-- [/] Kyasanur Forest disease – incubation 3–8 d
-- [/] Severe fever with thrombocytopenia syndrome (SFTS) – incubation 7–14 d (typically ~9 d)
-- [/] Legionnaires' disease – incubation 2–10 d (up to 14)
-- [/] Wound infection (Pasteurella, Capnocytophaga) – incubation 1–7 d
-- [/] Streptococcus suis – incubation hours–7 d
+Review the fields identified by each source. `Expert (geography)` does not necessarily mean the incubation period is Expert-derived.
+
+- [/] kfd · Kyasanur Forest disease – incubation 3–8 d; source: Expert
+- [/] sfts · Severe fever with thrombocytopenia syndrome (SFTS) – incubation 7–14 d (typically ~9 d); source: UKHSA SFTS page; Expert
+- [/] legionella · Legionnaires' disease – incubation 2–10 d (up to 14); source: Expert
+- [/] pasteurella · Wound infection (Pasteurella, Capnocytophaga) – incubation 1–7 d; source: Expert
+- [/] strep_suis · Streptococcus suis – incubation hours–7 d; source: Expert
+- [ ] anaplasma · Human granulocytic anaplasmosis (Anaplasma phagocytophilum) – incubation 5–21 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] glanders · Glanders (Burkholderia mallei) – incubation 1–14 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] alpha_enceph · Equine encephalitis viruses (EEE, WEE, VEE) – incubation 2–14 d (VEE 1–6 d); source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] mve · Murray Valley encephalitis – incubation 5–28 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] rrv · Ross River / Barmah Forest virus – incubation 3–21 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] sindbis · Sindbis virus (Ockelbo / Pogosta disease) – incubation about 1 week; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] orf · Orf / parapoxviruses (milker's nodule) – incubation 3–7 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] orthopox · Cowpox & other orthopoxviruses (buffalopox, vaccinia-like) – incubation 7–14 d; source: RIPL manual v31 Table 7 (test available); Expert (geography)
+- [ ] bunyamwera · Bunyamwera virus – incubation about 1–2 weeks; source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] calif_enceph · California serogroup (La Crosse, Jamestown Canyon, California encephalitis) – incubation 5–15 d (La Crosse); source: User arbovirus table (Nov 2026); User VHF table (Nov 2026); incubation Expert
+- [ ] heartland · Heartland / Bourbon virus – incubation about 2 weeks; source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] slev · St Louis encephalitis – incubation 4–14 d; source: User arbovirus table (Nov 2026); User VHF table (Nov 2026); incubation Expert
+- [ ] spondweni · Spondweni virus – incubation 3–14 d (as Zika); source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] onnv · O'nyong-nyong virus – incubation about 8 d; source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] banna · Banna virus – incubation not well defined; source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] ctf · Colorado tick fever – incubation 3–6 d (up to 14); source: User arbovirus table (Nov 2026); incubation Expert
+- [ ] omsk · Omsk haemorrhagic fever – incubation 3–8 d; source: User VHF table (Nov 2026); incubation Expert
+- [ ] guanarito · Venezuelan haemorrhagic fever (Guanarito virus) – incubation 7–14 d; source: User VHF table (Nov 2026); incubation Expert
+- [ ] sabia · Brazilian haemorrhagic fever (Sabiá virus) – incubation 7–14 d; source: User VHF table (Nov 2026); incubation Expert
+- [ ] cl · Cutaneous leishmaniasis – incubation weeks–months; source: User parasite table (Nov 2026); incubation Expert
+- [ ] mcl · Mucocutaneous leishmaniasis (espundia) – incubation months–years after skin lesion; source: User parasite table (Nov 2026); incubation Expert
+- [ ] giardia · Giardiasis – incubation 7–14 d (1–3 weeks); source: User parasite table (Nov 2026); incubation Expert
+- [ ] crypto · Cryptosporidiosis – incubation 2–10 d; source: User parasite table (Nov 2026); incubation Expert
+- [ ] cyclospora · Cyclosporiasis – incubation about 7 d; source: User parasite table (Nov 2026); incubation Expert
+- [ ] cystoiso · Cystoisosporiasis (Cystoisospora belli) – incubation about 1 week; source: User parasite table (Nov 2026); incubation Expert
+- [ ] trichuris · Whipworm (Trichuris trichiura) – incubation 2–3 months to eggs; source: User parasite table (Nov 2026); incubation Expert
+- [ ] enterobius · Pinworm / threadworm (Enterobius) – incubation 2–6 weeks; source: User parasite table (Nov 2026); incubation Expert
+- [ ] lf · Lymphatic filariasis (Wuchereria / Brugia) – incubation months (acute lymphangitis can be earlier); source: User parasite table (Nov 2026); incubation Expert
+- [ ] mansonella · Mansonellosis (Mansonella perstans) – incubation months; source: User parasite table (Nov 2026); incubation Expert
+- [ ] oncho · Onchocerciasis (river blindness) – incubation 9–24 months; source: User parasite table (Nov 2026); incubation Expert
+- [ ] loa · Loiasis (Loa loa) – incubation months (travellers: acute swellings, eosinophilia); source: User parasite table (Nov 2026); incubation Expert
+- [ ] dracunculus · Guinea worm (Dracunculus) – incubation 10–14 months; source: User parasite table (Nov 2026); incubation Expert
+- [ ] taeniasis · Taeniasis (beef/pork tapeworm) – incubation 8–12 weeks; source: User parasite table (Nov 2026); incubation Expert
+- [ ] cysticercosis · Cysticercosis (T. solium) – incubation months–years; source: User parasite table (Nov 2026); incubation Expert
+- [ ] babesia · Babesiosis – incubation 1–9 weeks; source: User parasite table (Nov 2026); incubation Expert
 
 ## 3. Country tags I drafted (countries.csv, tags / area_tags)
 
@@ -152,4 +215,15 @@ Where your tables gave no incubation period I used standard values (marked "incu
 
 ## 6. HCID table transcription
 
-- [ ] hcid_risk.csv was transcribed from the UKHSA country-specific risk page (updated 19 Nov 2026) by an automated reader that shortens long pages. Spot-check against the live page, especially countries Q–T.
+<!-- HCID-REVIEW-START -->
+- [ ] HCID re-review pending: all 308 rows in `hcid_risk.csv` were last checked on 2026-11-23, against a source labelled as updated 19 Nov 2026. The UKHSA page displayed a last-updated date of 24 Dec 2026 during this audit. Review changed rows and spot-check the full table, especially countries Q–T, because the automated reader shortens long pages. The 24 Dec UKHSA page also highlights a Nipah alert in Telangana; existing area rows cover West Bengal and Kerala but not Telangana. Review the country row, area coverage and source wording before adding or changing geography. Record the reviewer, review date and source revision before changing any `checked` fields.
+<!-- HCID-REVIEW-END -->
+
+## 7. Review cadence and sign-off
+
+- Monthly outbreak surveillance and the quarterly full clinical review are different activities. A monthly outbreak check must not be recorded as a full clinical review.
+- The previous website displayed 10 Dec 2026 as the content-review date and 10 Mar 2027 as the next due date. The scope and reviewer sign-off for that earlier review were not recorded in this checklist.
+- Next scheduled full clinical review: 10 Mar 2027, or earlier when UKHSA, NaTHNaC, CDC or another clinical source changes.
+- Local `alerts.csv` contained one row checked 22 Dec 2026 with review due 29 Dec 2026 at the time of this audit. A 24 Dec currency spot-check found that its Ebola detail says `>11,000`, while ECDC's page updated 23 Dec reports 13,759 confirmed cases using data to 21 Dec. Named clinical review and source transcription are pending; do not advance `date_checked` merely because this discrepancy was found.
+- Nipah Telangana: the current UKHSA page highlights an alert, while existing area rows cover West Bengal and Kerala but not Telangana. Review the source and geography before adding a row or polygon.
+- Website, mapping and metadata changes on 24 Dec 2026 are not clinical sign-off. Clinical approval remains pending.
