@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: If you reference this educational tool, please cite it using these metadata.
+title: Travel exposure history – fever in the returning traveller
+type: software
+authors:
+  - family-names: Deas
+    given-names: Gavin
+  - family-names: De Wilton
+    given-names: Angus
+date-released: 2026-12-24
+version: 2026-12-24
+url: https://g4d3.github.io/frt/
+repository-code: https://github.com/g4d3/frt
+abstract: >-
+  An educational map-based travel and exposure history tool that lists possible
+  infections by geography and exposure and checks incubation timing. It is not
+  approved for clinical application and its clinical review is incomplete.
+keywords:
+  - returning traveller
+  - fever
+  - travel medicine
+  - exposure history
+  - educational tool
