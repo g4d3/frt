@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "zip": "frt-exposure-tool.zip",
+  "bytes": 1085511,
+  "sha256": "371b6e33815dc59c5d17d6c67cabf0fe24d956b90de583ea7477e93dc2c18af8",
+  "entries": 35,
+  "crc_test": "passed",
+  "content_comparison": "passed",
+  "deterministic_timestamp": "2026-12-24T00:00:00"
+}

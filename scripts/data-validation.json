@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "version": "2026-12-24",
+  "counts": {
+    "countries": 225,
+    "exposures": 48,
+    "pathogens": 236,
+    "exposure_rules": 498,
+    "alerts": 1,
+    "hcid_rows": 308,
+    "area_features": 82,
+    "boundary_features": 245,
+    "distinct_boundary_iso3": 224
+  },
+  "expert_rows": {
+    "pathogens.csv": 40,
+    "exposure_map.csv": 21,
+    "hcid_risk.csv": 1
+  },
+  "hcid_checked_dates": [
+    "2026-11-23"
+  ],
+  "countries_without_boundary": [
+    "TUV"
+  ],
+  "errors": [],
+  "warnings": [
+    "Countries without an ISO3 boundary polygon: TUV"
+  ]
+}

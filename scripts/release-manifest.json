@@ -1,0 +1,144 @@
+{
+  "archive_root": "frt-exposure-tool/",
+  "file_count_excluding_manifest": 34,
+  "files": {
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "API.md": {
+      "bytes": 7131,
+      "sha256": "634155bc207ac83ce055c1c1392a2c243f3f7dc7dabaa6b6a3a080de872abe8b"
+    },
+    "CITATION.cff": {
+      "bytes": 771,
+      "sha256": "ca5a63d368b21d35ef303315a07bb54c4634572d34b3dd6c6bb0b2cf2bf16236"
+    },
+    "GOVERNANCE.md": {
+      "bytes": 7214,
+      "sha256": "57a3c9b92738db48a1d4e0762c34df9e06320e1089953548ec70b37ab6047602"
+    },
+    "README.md": {
+      "bytes": 18160,
+      "sha256": "7cad87de7001676ff743f6b706dde2e3b7fb5911f2093232f87f3c1b597b8a5a"
+    },
+    "REVIEW-CHECKLIST.md": {
+      "bytes": 24158,
+      "sha256": "2548b0d52e4131bb63ad51a8816d12f62d61a67a5ef64211fb4f716b09ceafb9"
+    },
+    "SECURITY.md": {
+      "bytes": 3381,
+      "sha256": "1042bf70c976eb029ff37b957ed94a82c2f3a33f7e4061ce39d1e7f19c44d9c5"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 6985,
+      "sha256": "b70c4094367849dc9fbc9ded540762470e982fe5bca272faf7a66a179195fbef"
+    },
+    "alerts.csv": {
+      "bytes": 876,
+      "sha256": "e5ccfca55889281ddec7ad15aa840366d4370873c95fc794223b35cfb2886935"
+    },
+    "app.js": {
+      "bytes": 61748,
+      "sha256": "833d5ae7bcec3e94f3c5b6fa8eae3fd228615c9afeda2bfe9f0f5d35f6751670"
+    },
+    "areas.geojson": {
+      "bytes": 1366786,
+      "sha256": "62b11330c9157dd014b47a82735c31ee95c36465820983fb5fd100fb65f871b5"
+    },
+    "config.js": {
+      "bytes": 1664,
+      "sha256": "ddf932a73a0686bab6386dbcd3988c53eeb7f6bc85e5b084934a5d38b3c740b8"
+    },
+    "countries-iso3.geojson": {
+      "bytes": 1675419,
+      "sha256": "4c581cd0467c941e13b692b36dc3071d7bbcabd5358c9875978b39dd6a0fcba3"
+    },
+    "countries.csv": {
+      "bytes": 24283,
+      "sha256": "43e2795d3c1d058ba386835c9df4ccc2e7100eb0e9f7bb100cc4ba9a64fc8d4a"
+    },
+    "engine.js": {
+      "bytes": 42907,
+      "sha256": "9ad437d4293d92dbe20f7fd60823216b0d4d60c4860e13853df6510dec26c5e1"
+    },
+    "exposure_map.csv": {
+      "bytes": 82747,
+      "sha256": "207e3deb2ac473db35bbe6aee33a89b3f9d6757939990d1e905c174781a83d31"
+    },
+    "exposures.csv": {
+      "bytes": 6064,
+      "sha256": "77fbbdb5ef294d95fc2ca23a4a37013cc42e11719aa3654d8312342314055048"
+    },
+    "frt-exposure-tool-README.md": {
+      "bytes": 611,
+      "sha256": "2bc57a494c701153d3b37c560e0337f71a26b526d806071f99162c5790e1d015"
+    },
+    "hcid_risk.csv": {
+      "bytes": 45594,
+      "sha256": "398236a0d0e11019f324c9cb45363c09d1324073a1b17fdaf40ff764a4990223"
+    },
+    "index.html": {
+      "bytes": 20242,
+      "sha256": "39f548c695028be8fa925b551984135011de8f84734a2d40f715d4b8b04d59b1"
+    },
+    "pathogens.csv": {
+      "bytes": 54210,
+      "sha256": "8ac07be91b671a19334c9dd20c1f7ec323b28762769e3ec7381c03e171bcee21"
+    },
+    "scripts/build-boundaries.js": {
+      "bytes": 10265,
+      "sha256": "738c6e8c0ad05063321958c053f91117fe64dfb9facac61b225a22149c67d179"
+    },
+    "scripts/build-release-zip.py": {
+      "bytes": 3934,
+      "sha256": "dd8d1e8e32d939058184997bcf01cbf96a332c2690870006c761dba2393b0181"
+    },
+    "scripts/build-review-checklist.py": {
+      "bytes": 6983,
+      "sha256": "a637c4b01bb8ca78750cc2e3facb9dc5de124a593b7740780748219e904a5b15"
+    },
+    "scripts/data-validation.json": {
+      "bytes": 571,
+      "sha256": "58717adf5ee188b9bb82769c33b861c8eae3d76d45b5d17736ba91eb43e11e5c"
+    },
+    "scripts/features-match.csv": {
+      "bytes": 6397,
+      "sha256": "0fa2f6873a7232316bde5671536422cc8c54181bdec3eb166f0403ef4ef3737d"
+    },
+    "scripts/governance-results.json": {
+      "bytes": 1071,
+      "sha256": "f3a7d0ec9942a41190a488fd07bc951099e37e0e33065e1c6d29ca9fb2dac198"
+    },
+    "scripts/regression-results.json": {
+      "bytes": 6180,
+      "sha256": "9fc12314e331b6d3df98e766020f0894864db01bd0f89ac0466046743d3269a0"
+    },
+    "scripts/test-governance.js": {
+      "bytes": 8735,
+      "sha256": "ef61861b66989e8914beb290c0b677fe84bec984ad2f690b39520235dd0ae4e5"
+    },
+    "scripts/test-regressions.js": {
+      "bytes": 4678,
+      "sha256": "5bd615028a8372310db1f4e34810307abd65f300ab6916521eb516d2654fd81e"
+    },
+    "scripts/validate-data.py": {
+      "bytes": 6930,
+      "sha256": "d7c7281e7bc5fc24e5217eab988eb837086811f593dea74e20b56c16511f1ab8"
+    },
+    "scripts/verification.json": {
+      "bytes": 11042,
+      "sha256": "acd1b46f23ada3f160abff89186b031df72af08103498737e478359270c8e380"
+    },
+    "style.css": {
+      "bytes": 18435,
+      "sha256": "c2e07dd45bcf9deceb5535415ea6269b4fec34e06c39496c5acbb6c96493dc61"
+    },
+    "version.txt": {
+      "bytes": 11,
+      "sha256": "4258469651029dd26a8da6acad1e04e3764b744ac263af2cbee24065c79db70b"
+    }
+  },
+  "hash": "SHA-256",
+  "release": "2026-12-24"
+}

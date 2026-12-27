@@ -1,0 +1,47 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "syntheticFeedTest": true,
+  "checks": [
+    {
+      "name": "feed rows preserve draft provenance",
+      "pass": true
+    },
+    {
+      "name": "short report carries draft warning and partner label",
+      "pass": true
+    },
+    {
+      "name": "detailed report carries draft warning and does not relabel partner as UKHSA",
+      "pass": true
+    },
+    {
+      "name": "API query exposes feed metadata",
+      "pass": true
+    },
+    {
+      "name": "local UKHSA report has no partner draft warning",
+      "pass": true
+    },
+    {
+      "name": "Expert area provenance is not relabelled as UKHSA",
+      "pass": true
+    },
+    {
+      "name": "website contains privacy, review and feed warnings",
+      "pass": true
+    },
+    {
+      "name": "documentation has no obsolete layout or absolute privacy claims",
+      "pass": true
+    },
+    {
+      "name": "review checklist covers every Expert row",
+      "pass": true
+    },
+    {
+      "name": "helpers are under scripts and version is current",
+      "pass": true
+    }
+  ]
+}

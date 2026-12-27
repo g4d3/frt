@@ -1,0 +1,339 @@
+{
+  "passed": 41,
+  "failed": 0,
+  "reportedPointNormal": "",
+  "reportedPointDetect": "UKR",
+  "inlandCrimeaNormal": "UKR",
+  "averageMsPerDetection": 5.918661000000003,
+  "results": [
+    {
+      "label": "Reported Crimea coastal point",
+      "lat": 45.431,
+      "lng": 35.83,
+      "want": "UKR",
+      "got": "UKR",
+      "pass": true
+    },
+    {
+      "label": "Crimea inland",
+      "lat": 45.381,
+      "lng": 35.83,
+      "want": "UKR",
+      "got": "UKR",
+      "pass": true
+    },
+    {
+      "label": "Within coastal tolerance",
+      "lat": 45.441,
+      "lng": 35.83,
+      "want": "UKR",
+      "got": "UKR",
+      "pass": true
+    },
+    {
+      "label": "Beyond coastal tolerance",
+      "lat": 45.451,
+      "lng": 35.83,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "Well beyond coastal tolerance",
+      "lat": 45.481,
+      "lng": 35.83,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "Kyiv",
+      "lat": 50.4501,
+      "lng": 30.5234,
+      "want": "UKR",
+      "got": "UKR",
+      "pass": true
+    },
+    {
+      "label": "Moscow",
+      "lat": 55.7558,
+      "lng": 37.6173,
+      "want": "RUS",
+      "got": "RUS",
+      "pass": true
+    },
+    {
+      "label": "Siachen remains unassigned",
+      "lat": 35.42,
+      "lng": 77.12,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "Tuvalu remains a known gap",
+      "lat": -8.521,
+      "lng": 179.197,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "Null Island open sea",
+      "lat": 0,
+      "lng": 0,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "South Pacific open sea",
+      "lat": -30,
+      "lng": -120,
+      "want": "",
+      "got": "",
+      "pass": true
+    },
+    {
+      "label": "Manhattan coastal fallback",
+      "lat": 40.758,
+      "lng": -73.9855,
+      "want": "USA",
+      "got": "USA",
+      "pass": true
+    },
+    {
+      "label": "Miami coastal fallback",
+      "lat": 25.7617,
+      "lng": -80.1918,
+      "want": "USA",
+      "got": "USA",
+      "pass": true
+    },
+    {
+      "label": "Mamoudzou",
+      "lat": -12.7806,
+      "lng": 45.2278,
+      "want": "MYT",
+      "got": "MYT",
+      "pass": true
+    },
+    {
+      "label": "Marigot",
+      "lat": 18.0731,
+      "lng": -63.0822,
+      "want": "FRA",
+      "got": "FRA",
+      "pass": true
+    },
+    {
+      "label": "Pointe-a-Pitre",
+      "lat": 16.24,
+      "lng": -61.531,
+      "want": "GLP",
+      "got": "GLP",
+      "pass": true
+    },
+    {
+      "label": "Jersey",
+      "lat": 49.214,
+      "lng": -2.131,
+      "want": "GBR",
+      "got": "GBR",
+      "pass": true
+    },
+    {
+      "label": "Guernsey",
+      "lat": 49.455,
+      "lng": -2.585,
+      "want": "GBR",
+      "got": "GBR",
+      "pass": true
+    },
+    {
+      "label": "Isle of Man",
+      "lat": 54.237,
+      "lng": -4.549,
+      "want": "GBR",
+      "got": "GBR",
+      "pass": true
+    },
+    {
+      "label": "South Georgia",
+      "lat": -54.43,
+      "lng": -36.58,
+      "want": "GBR",
+      "got": "GBR",
+      "pass": true
+    },
+    {
+      "label": "St-Barthelemy",
+      "lat": 17.896,
+      "lng": -62.852,
+      "want": "FRA",
+      "got": "FRA",
+      "pass": true
+    },
+    {
+      "label": "Wallis",
+      "lat": -13.282,
+      "lng": -176.176,
+      "want": "FRA",
+      "got": "FRA",
+      "pass": true
+    },
+    {
+      "label": "Norfolk Island",
+      "lat": -29.041,
+      "lng": 167.955,
+      "want": "AUS",
+      "got": "AUS",
+      "pass": true
+    },
+    {
+      "label": "Cook Islands",
+      "lat": -21.236,
+      "lng": -159.775,
+      "want": "NZL",
+      "got": "NZL",
+      "pass": true
+    },
+    {
+      "label": "Niue",
+      "lat": -19.054,
+      "lng": -169.925,
+      "want": "NZL",
+      "got": "NZL",
+      "pass": true
+    },
+    {
+      "label": "N Mariana",
+      "lat": 15.21,
+      "lng": 145.75,
+      "want": "USA",
+      "got": "USA",
+      "pass": true
+    },
+    {
+      "label": "Faeroe",
+      "lat": 62.01,
+      "lng": -6.79,
+      "want": "DNK",
+      "got": "DNK",
+      "pass": true
+    },
+    {
+      "label": "Aland",
+      "lat": 60.18,
+      "lng": 19.9,
+      "want": "FIN",
+      "got": "FIN",
+      "pass": true
+    },
+    {
+      "label": "Vatican",
+      "lat": 41.902,
+      "lng": 12.453,
+      "want": "ITA",
+      "got": "ITA",
+      "pass": true
+    },
+    {
+      "label": "French Guiana",
+      "lat": 4,
+      "lng": -53,
+      "want": "GUF",
+      "got": "GUF",
+      "pass": true
+    },
+    {
+      "label": "Martinique",
+      "lat": 14.641,
+      "lng": -61.024,
+      "want": "MTQ",
+      "got": "MTQ",
+      "pass": true
+    },
+    {
+      "label": "Guadeloupe",
+      "lat": 16.25,
+      "lng": -61.55,
+      "want": "GLP",
+      "got": "GLP",
+      "pass": true
+    },
+    {
+      "label": "Reunion",
+      "lat": -21.115,
+      "lng": 55.536,
+      "want": "REU",
+      "got": "REU",
+      "pass": true
+    },
+    {
+      "label": "Mayotte",
+      "lat": -12.827,
+      "lng": 45.166,
+      "want": "MYT",
+      "got": "MYT",
+      "pass": true
+    },
+    {
+      "label": "Kosovo",
+      "lat": 42.6,
+      "lng": 21,
+      "want": "XKX",
+      "got": "XKX",
+      "pass": true
+    },
+    {
+      "label": "Somaliland",
+      "lat": 9.5,
+      "lng": 44,
+      "want": "SOM",
+      "got": "SOM",
+      "pass": true
+    },
+    {
+      "label": "N Cyprus",
+      "lat": 35.2,
+      "lng": 33,
+      "want": "CYP",
+      "got": "CYP",
+      "pass": true
+    },
+    {
+      "label": "Suva",
+      "lat": -18.141,
+      "lng": 178.431,
+      "want": "FJI",
+      "got": "FJI",
+      "pass": true
+    },
+    {
+      "label": "Chukotka",
+      "lat": 66,
+      "lng": -169,
+      "want": "RUS",
+      "got": "RUS",
+      "pass": true
+    },
+    {
+      "label": "Alaska",
+      "lat": 64,
+      "lng": -150,
+      "want": "USA",
+      "got": "USA",
+      "pass": true
+    },
+    {
+      "label": "Synthetic antimeridian prefilter control",
+      "lat": 0.5,
+      "lng": -179.99,
+      "want": "TST",
+      "got": "TST",
+      "pass": true,
+      "synthetic": true
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "auditDate": "2026-12-24",
+  "baseMainCommit": "ec335d2df203ae928a49483f5fdac3f19920b337",
+  "scope": "Point-in-time administrative governance, metadata, public-currency and technical verification. Not clinical, geopolitical, information-governance or security approval.",
+  "sourceTopoJSON": {
+    "features": 241,
+    "sha256Base64": "BDQs3B4wFrzX2xYw3pVoTWe3n+PIxGAyHoeu9GlQI5Q=",
+    "sha256Hex": "04342cdc1e3016bcd7db1630de95684d67b79fe3c8c460321e87aef469502394"
+  },
+  "build": {
+    "inputFeatures": 241,
+    "outputFeatures": 245,
+    "distinctIso3": 224,
+    "unmatchedFeatures": [],
+    "skipped": [
+      {
+        "name": "Siachen Glacier",
+        "reason": "disputed India/Pakistan, no ISO3"
+      }
+    ],
+    "csvMissing": [
+      "TUV Tuvalu"
+    ],
+    "repeatedBuildByteIdentical": true,
+    "geojsonMd5": "781ec825a15f001cc55ead4ee4c1a54e"
+  },
+  "geometry": {
+    "features": 245,
+    "distinctIso3": 224,
+    "unchangedFeatures": 243,
+    "movedPolygonBbox": [
+      32.507,
+      44.387,
+      36.575,
+      46.22
+    ],
+    "ringsChanged": 0,
+    "rusPolygons": [
+      99,
+      98
+    ],
+    "ukrPolygons": [
+      2,
+      3
+    ],
+    "md5": "781ec825a15f001cc55ead4ee4c1a54e",
+    "bytes": 1675419
+  },
+  "detection": {
+    "passed": 41,
+    "failed": 0,
+    "reportedPointNormal": "",
+    "reportedPointDetect": "UKR",
+    "inlandCrimeaNormal": "UKR",
+    "averageMsPerDetection": 5.918661000000003,
+    "syntheticAntimeridianControl": {
+      "label": "Synthetic antimeridian prefilter control",
+      "lat": 0.5,
+      "lng": -179.99,
+      "want": "TST",
+      "got": "TST",
+      "pass": true,
+      "synthetic": true
+    }
+  },
+  "governance": {
+    "passed": 10,
+    "failed": 0,
+    "syntheticFeedTest": true
+  },
+  "dataValidation": {
+    "ok": true,
+    "version": "2026-12-24",
+    "counts": {
+      "countries": 225,
+      "exposures": 48,
+      "pathogens": 236,
+      "exposure_rules": 498,
+      "alerts": 1,
+      "hcid_rows": 308,
+      "area_features": 82,
+      "boundary_features": 245,
+      "distinct_boundary_iso3": 224
+    },
+    "expert_rows": {
+      "pathogens.csv": 40,
+      "exposure_map.csv": 21,
+      "hcid_risk.csv": 1
+    },
+    "hcid_checked_dates": [
+      "2026-11-23"
+    ],
+    "countries_without_boundary": [
+      "TUV"
+    ],
+    "errors": [],
+    "warnings": [
+      "Countries without an ISO3 boundary polygon: TUV"
+    ]
+  },
+  "checklist": {
+    "unticked": 141,
+    "partial": 15,
+    "completed": 0,
+    "sha256": "2548b0d52e4131bb63ad51a8816d12f62d61a67a5ef64211fb4f716b09ceafb9",
+    "generatorByteIdentical": true
+  },
+  "internalLinks": {
+    "checked": 16,
+    "missing": []
+  },
+  "files": {
+    ".nojekyll": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "gitBlobSha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "API.md": {
+      "bytes": 7131,
+      "sha256": "634155bc207ac83ce055c1c1392a2c243f3f7dc7dabaa6b6a3a080de872abe8b",
+      "gitBlobSha1": "bf0a8b9f571b7b2110ec1e6d927c3c8c68af1cdd"
+    },
+    "CITATION.cff": {
+      "bytes": 771,
+      "sha256": "ca5a63d368b21d35ef303315a07bb54c4634572d34b3dd6c6bb0b2cf2bf16236",
+      "gitBlobSha1": "dde5e430dd874025175a8d594f583249f61b79c9"
+    },
+    "GOVERNANCE.md": {
+      "bytes": 7214,
+      "sha256": "57a3c9b92738db48a1d4e0762c34df9e06320e1089953548ec70b37ab6047602",
+      "gitBlobSha1": "939e370a0b0eafffa0b4498d77f220075bd7ea44"
+    },
+    "README.md": {
+      "bytes": 18160,
+      "sha256": "7cad87de7001676ff743f6b706dde2e3b7fb5911f2093232f87f3c1b597b8a5a",
+      "gitBlobSha1": "3729ffcf1067c607a52c88e2d061de5e69042df3"
+    },
+    "REVIEW-CHECKLIST.md": {
+      "bytes": 24158,
+      "sha256": "2548b0d52e4131bb63ad51a8816d12f62d61a67a5ef64211fb4f716b09ceafb9",
+      "gitBlobSha1": "736a869284b968b56a8184c33085847036f6c29b"
+    },
+    "SECURITY.md": {
+      "bytes": 3381,
+      "sha256": "1042bf70c976eb029ff37b957ed94a82c2f3a33f7e4061ce39d1e7f19c44d9c5",
+      "gitBlobSha1": "b2f088fb78438d6bd7bc49ea00ab19f0fc07fa3b"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 6985,
+      "sha256": "b70c4094367849dc9fbc9ded540762470e982fe5bca272faf7a66a179195fbef",
+      "gitBlobSha1": "2441d01a93413d9e9e62f279d74f251c2ceee53a"
+    },
+    "alerts.csv": {
+      "bytes": 876,
+      "sha256": "e5ccfca55889281ddec7ad15aa840366d4370873c95fc794223b35cfb2886935",
+      "gitBlobSha1": "64d45b61ff82deeee4dbfedc5a590b7208be08d5"
+    },
+    "app.js": {
+      "bytes": 61748,
+      "sha256": "833d5ae7bcec3e94f3c5b6fa8eae3fd228615c9afeda2bfe9f0f5d35f6751670",
+      "gitBlobSha1": "901b1bba20fdc8bcdda89917865195c1435157c2"
+    },
+    "areas.geojson": {
+      "bytes": 1366786,
+      "sha256": "62b11330c9157dd014b47a82735c31ee95c36465820983fb5fd100fb65f871b5",
+      "gitBlobSha1": "ac3437e19fcbe8290e83a4ddf64e819b2590b48b"
+    },
+    "config.js": {
+      "bytes": 1664,
+      "sha256": "ddf932a73a0686bab6386dbcd3988c53eeb7f6bc85e5b084934a5d38b3c740b8",
+      "gitBlobSha1": "4b869911b8291cfb1fb139bd7ea4d6388e2f8ef8"
+    },
+    "countries-iso3.geojson": {
+      "bytes": 1675419,
+      "sha256": "4c581cd0467c941e13b692b36dc3071d7bbcabd5358c9875978b39dd6a0fcba3",
+      "gitBlobSha1": "5a9d634e095491d5f4418bf21b24958ef36063a1"
+    },
+    "countries.csv": {
+      "bytes": 24283,
+      "sha256": "43e2795d3c1d058ba386835c9df4ccc2e7100eb0e9f7bb100cc4ba9a64fc8d4a",
+      "gitBlobSha1": "952f71af21c33b4b6d9fc42ff1eb8bd9d771d871"
+    },
+    "engine.js": {
+      "bytes": 42907,
+      "sha256": "9ad437d4293d92dbe20f7fd60823216b0d4d60c4860e13853df6510dec26c5e1",
+      "gitBlobSha1": "047321d37f1190ed3fab356cbdba2ce60254cbbe"
+    },
+    "exposure_map.csv": {
+      "bytes": 82747,
+      "sha256": "207e3deb2ac473db35bbe6aee33a89b3f9d6757939990d1e905c174781a83d31",
+      "gitBlobSha1": "43bd97312b6977cb16f3df5405360ee866668a28"
+    },
+    "exposures.csv": {
+      "bytes": 6064,
+      "sha256": "77fbbdb5ef294d95fc2ca23a4a37013cc42e11719aa3654d8312342314055048",
+      "gitBlobSha1": "dee3bbee597aa12f050740b7121d7c67c7f91f17"
+    },
+    "frt-exposure-tool-README.md": {
+      "bytes": 611,
+      "sha256": "2bc57a494c701153d3b37c560e0337f71a26b526d806071f99162c5790e1d015",
+      "gitBlobSha1": "db4225da3571e899263c72d1d227be0ae90dc084"
+    },
+    "hcid_risk.csv": {
+      "bytes": 45594,
+      "sha256": "398236a0d0e11019f324c9cb45363c09d1324073a1b17fdaf40ff764a4990223",
+      "gitBlobSha1": "4b6d4aeeb34d989cbf7bb7ace00e260d1a9c50db"
+    },
+    "index.html": {
+      "bytes": 20242,
+      "sha256": "39f548c695028be8fa925b551984135011de8f84734a2d40f715d4b8b04d59b1",
+      "gitBlobSha1": "2dd26e26d5d7a03a084e9e2f1f56cd9773284b40"
+    },
+    "pathogens.csv": {
+      "bytes": 54210,
+      "sha256": "8ac07be91b671a19334c9dd20c1f7ec323b28762769e3ec7381c03e171bcee21",
+      "gitBlobSha1": "f23a9ad2a9d0db41e904d7d3caec34dd65bd5cb1"
+    },
+    "scripts/build-boundaries.js": {
+      "bytes": 10265,
+      "sha256": "738c6e8c0ad05063321958c053f91117fe64dfb9facac61b225a22149c67d179",
+      "gitBlobSha1": "43fe0ecdb07c31fe20d083f64575f6ed56a27136"
+    },
+    "scripts/build-release-zip.py": {
+      "bytes": 3934,
+      "sha256": "dd8d1e8e32d939058184997bcf01cbf96a332c2690870006c761dba2393b0181",
+      "gitBlobSha1": "c525c721e194ed8ca313932776cda680e3fc97a9"
+    },
+    "scripts/build-review-checklist.py": {
+      "bytes": 6983,
+      "sha256": "a637c4b01bb8ca78750cc2e3facb9dc5de124a593b7740780748219e904a5b15",
+      "gitBlobSha1": "bd56bb8bf58eab933ca98a9ccd3cce6dc6a6e1e8"
+    },
+    "scripts/data-validation.json": {
+      "bytes": 571,
+      "sha256": "58717adf5ee188b9bb82769c33b861c8eae3d76d45b5d17736ba91eb43e11e5c",
+      "gitBlobSha1": "ab6087f71a6abf65ff51de028537326d45bdf39f"
+    },
+    "scripts/features-match.csv": {
+      "bytes": 6397,
+      "sha256": "0fa2f6873a7232316bde5671536422cc8c54181bdec3eb166f0403ef4ef3737d",
+      "gitBlobSha1": "cbfc26c75a8c3f6b0118373ed22bd4525938fb14"
+    },
+    "scripts/governance-results.json": {
+      "bytes": 1071,
+      "sha256": "f3a7d0ec9942a41190a488fd07bc951099e37e0e33065e1c6d29ca9fb2dac198",
+      "gitBlobSha1": "a82e08bae9dd2cc0c775bd1db193f5048521a792"
+    },
+    "scripts/iso3-boundaries.patch": {
+      "bytes": 5901,
+      "sha256": "7c77fc1fde352aecab37a6dd9f0ea7b42389ffce9b282e684a29af1ac9141273",
+      "gitBlobSha1": "e8a1bc95b532e957ebaced9a0688a69f53c270de"
+    },
+    "scripts/regression-results.json": {
+      "bytes": 6180,
+      "sha256": "9fc12314e331b6d3df98e766020f0894864db01bd0f89ac0466046743d3269a0",
+      "gitBlobSha1": "6a2abff3648986b204b2d9199e74608039e59ab8"
+    },
+    "scripts/test-governance.js": {
+      "bytes": 8735,
+      "sha256": "ef61861b66989e8914beb290c0b677fe84bec984ad2f690b39520235dd0ae4e5",
+      "gitBlobSha1": "e88bba0cac3c64418f593abc123a36edc490c12f"
+    },
+    "scripts/test-regressions.js": {
+      "bytes": 4678,
+      "sha256": "5bd615028a8372310db1f4e34810307abd65f300ab6916521eb516d2654fd81e",
+      "gitBlobSha1": "99ac49943effca7fe3f80cb08bb1079bd72de236"
+    },
+    "scripts/validate-data.py": {
+      "bytes": 6930,
+      "sha256": "d7c7281e7bc5fc24e5217eab988eb837086811f593dea74e20b56c16511f1ab8",
+      "gitBlobSha1": "74809a70fefebccb7f2b9e8d5a3e9ed5351af7b1"
+    },
+    "style.css": {
+      "bytes": 18435,
+      "sha256": "c2e07dd45bcf9deceb5535415ea6269b4fec34e06c39496c5acbb6c96493dc61",
+      "gitBlobSha1": "a5a43436f51fde1347de4a02e1c61f3f26abdfcb"
+    },
+    "version.txt": {
+      "bytes": 11,
+      "sha256": "4258469651029dd26a8da6acad1e04e3764b744ac263af2cbee24065c79db70b",
+      "gitBlobSha1": "d59286e0d1e7ff33e82f3e3a9cd966c8fe64e13e"
+    }
+  },
+  "verificationSelfHashExcluded": "scripts/verification.json",
+  "releaseZipHashExcludedToAvoidCircularHash": "frt-exposure-tool.zip; see scripts/release-verification.json",
+  "excludedFromRelease": [
+    "scripts/iso3-boundaries.patch",
+    "partner-index.html (audit working material only; absent from audited main)"
+  ],
+  "currencyAudit": {
+    "publicZipVersion": "2026-11-22b",
+    "publicLiveVersion": "2026-12-21",
+    "apiTableRows": 46915,
+    "apiReviewStatus": {
+      "status": "incomplete",
+      "warning": "WARNING: EDUCATIONAL TOOL ONLY. Clinical review is incomplete. Local outbreak figures, Nipah area coverage and HCID rows require re-check against current sources. Confirm against current UKHSA, NaTHNaC, ECDC and original sources before any clinical use."
+    },
+    "ebolaAlert": "Local detail says >11,000; ECDC page updated 2026-12-23 reports 13,759 confirmed DRC cases using data to 2026-12-21. Named clinical review and source transcription pending.",
+    "nipahGeography": "UKHSA page updated 2026-12-24 highlights Telangana; existing area rows cover West Bengal and Kerala but not Telangana. No geography invented.",
+    "warningLocations": [
+      "index.html currency banner",
+      "short reports",
+      "detailed reports",
+      "FRT.query review_status",
+      "README.md",
+      "API.md",
+      "GOVERNANCE.md",
+      "REVIEW-CHECKLIST.md"
+    ],
+    "clinicalInputsChanged": []
+  }
+}
