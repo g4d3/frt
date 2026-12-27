@@ -140,7 +140,7 @@
     Object.keys(out).forEach(k => { out[k] = out[k].size; });
     return out;
   }
-  /** HCIDs listed by UKHSA for a stop's country, with area, timing window and exposure links. Lists only – no risk estimate. */
+  /** HCIDs listed by local and partner source rows for a stop's country, with area, timing and exposure links. Lists only – no risk estimate. */
   function hcidFor(db, s, onset, today) {
     const c = db.byIso[s.iso3]; if (!c) return [];
     const pin = s.lat != null && s.lng != null;
@@ -282,6 +282,24 @@
   }
 
   // ---------- Text report ----------
+  const CLINICAL_REVIEW_WARNING = 'WARNING: EDUCATIONAL TOOL ONLY. Clinical review is incomplete. Local outbreak figures, Nipah area coverage and HCID rows require re-check against current sources. Confirm against current UKHSA, NaTHNaC, ECDC and original sources before any clinical use.';
+  const DRAFT_FEED_STATUS = 'draft-unverified';
+  const DRAFT_FEED_WARNING = 'WARNING: DRAFT / UNVERIFIED PARTNER DATA. Outbreak Watch material is not verified or approved for clinical use. Confirm against current UKHSA, NaTHNaC or the original sources.';
+  const rowIsDraft = row => !!row && row.feed_status === DRAFT_FEED_STATUS;
+  const rowSourceLabel = row => {
+    if (!row) return '';
+    if (row.feed) return row.feed_label || 'Partner feed';
+    const source = String(row.source || '').trim();
+    return source && !/^UKHSA\b/i.test(source) ? source : 'UKHSA';
+  };
+  const hcidSourceRows = h => [h.country].concat((h.areas || []).map(a => a.row)).filter(Boolean);
+  const hcidHasFeed = h => hcidSourceRows(h).some(row => row.feed);
+  const hcidIsDraft = h => hcidSourceRows(h).some(rowIsDraft);
+  const hcidLabels = rows => Array.from(new Set(rows.flatMap(hcidSourceRows).map(rowSourceLabel).filter(Boolean)));
+  const hcidLabel = rows => hcidLabels(rows).join(' / ') || 'local sources';
+  const resultHasFeedHcid = result => result.stops.some(r => r.hcid.some(hcidHasFeed));
+  const resultHasDraftFeed = result => result.stops.some(r =>
+    r.alerts.some(rowIsDraft) || r.hcid.some(hcidIsDraft));
   function fmtDays(lo, hi) { return lo === hi ? `${lo} d` : `${Math.max(lo, 0)}–${hi} d`; }
   function incShort(p) { return p.max >= 365 ? `${p.min} d – ${Math.round(p.max / 365)} y` : fmtDays(p.min, p.max); }
   // Short report: dates, activities, pathogen names + incubation. Built to paste into a clerking note.
@@ -294,6 +312,8 @@
     push(part === 'pathogens' ? 'POSSIBLE PATHOGENS BY PLACE' : 'TRAVEL & EXPOSURE HISTORY');
     push(`Generated: ${meta.now}   Exposure database version: ${db.version || 'unknown'}`);
     push('Lists POSSIBLE exposures by geography only.');
+    wrap(CLINICAL_REVIEW_WARNING, 0).forEach(push);
+    if (resultHasDraftFeed(result)) wrap(DRAFT_FEED_WARNING, 0).forEach(push);
     push('');
     push(`Fever onset: ${trip.onset || 'not recorded'}   Returned to UK: ${trip.returned || 'not recorded'}`);
     if (trip.notes) wrap('Notes: ' + trip.notes, 0).forEach(push);
@@ -324,7 +344,7 @@
       push('');
       push(`${r.n}. ${c ? c.name : 'Country not set'}${s.place ? ' – ' + s.place : ''}: ${stopDates(s)}${s.previous ? ' (previous travel)' : ''}${s.transit ? ' (transit only)' : ''}${ago}`);
       if (!c) return;
-      if (!s.previous) r.alerts.forEach(a => wrap('Current outbreak: ' + a.title, 3).forEach(push));
+      if (!s.previous) r.alerts.forEach(a => wrap('Current outbreak' + (rowIsDraft(a) ? ' (DRAFT / UNVERIFIED)' : '') + ': ' + a.title, 3).forEach(push));
       if (r.hcid.length) {
         const nm = h => {
           const ins = h.areas.filter(a => a.inside === true);
@@ -337,7 +357,7 @@
         if (grp.in.length) parts.push('left within incubation window: ' + grp.in.join('; '));
         if (grp.out.length) parts.push('outside window: ' + grp.out.join('; '));
         if (grp.other.length) parts.push('window not assessed: ' + grp.other.join('; '));
-        wrap('HCIDs reported (UKHSA) – ' + parts.join('. '), 3).forEach(push);
+        wrap('HCIDs reported (' + hcidLabel(r.hcid) + ') – ' + parts.join('. '), 3).forEach(push);
       }
       const seen = {};
       r.groups.forEach(g => g.items.forEach(x => {
@@ -370,6 +390,8 @@
     push(hr);
     push(`Generated: ${meta.now}    Exposure database version: ${db.version || 'unknown'}`);
     push('Lists POSSIBLE exposures by geography only.');
+    wrap(CLINICAL_REVIEW_WARNING, 0).forEach(push);
+    if (resultHasDraftFeed(result)) wrap(DRAFT_FEED_WARNING, 0).forEach(push);
     push('');
     push('TRAVEL SUMMARY');
     push(`  Fever onset:        ${trip.onset || 'not recorded'}`);
@@ -384,22 +406,25 @@
     push('');
 
     push(sub);
-    push('HCIDs REPORTED BY UKHSA FOR THE COUNTRIES VISITED');
+    push('HCIDs REPORTED BY ' + hcidLabel(result.stops.flatMap(r => r.hcid)).toUpperCase() + ' FOR THE COUNTRIES VISITED');
     push(sub);
-    wrap('From the UKHSA HCID country-specific risk table and HCID guidance pages. Lists what has been reported – not a risk estimate. Risk assessment: ACDP VHF algorithm / UKHSA airborne-HCID guidance; Imported Fever Service 0844 778 8990.', 2).forEach(push);
+    wrap('From the labelled local and partner source rows shown below. Local rows are principally UKHSA; Expert and other local sources are named explicitly. Lists what has been reported – not a risk estimate. Risk assessment: ACDP VHF algorithm / UKHSA airborne-HCID guidance; Imported Fever Service 0844 778 8990.', 2).forEach(push);
     const expLab = id => { const e = db.expById[id] || {}; return e.short || e.label || id; };
     result.stops.forEach(r => {
       if (!r.country) return;
       push('');
       push(`  Stop ${r.n}: ${r.country.name}${r.stop.place ? ' – ' + r.stop.place : ''}`);
-      if (!r.hcid.length) { push('    No HCIDs listed by UKHSA for this country.'); return; }
+      if (!r.hcid.length) { push(resultHasFeedHcid(result) ? '    No HCIDs listed in the local or partner source rows for this country.' : '    No HCIDs listed in the local source rows for this country.'); return; }
       r.hcid.forEach(h => {
-        const head = `${h.p.name}${h.p.hcid_group ? ' [' + h.p.hcid_group + ']' : ''}`;
+        const head = `${h.p.name}${h.p.hcid_group ? ' [' + h.p.hcid_group + ']' : ''}${hcidIsDraft(h) ? ' [DRAFT / UNVERIFIED PARTNER ROW]' : ''}`;
         wrapText(head, 66).forEach((ln, i) => push((i ? '      ' : '    * ') + ln));
-        if (h.country) wrap(`UKHSA ${r.country.iso3}: ${h.country.category_text}, ${h.country.last_reported}${hcNote(h.country.notes) ? ' – ' + hcNote(h.country.notes) : ''}`, 6).forEach(push);
+        if (h.country) {
+          const source = rowSourceLabel(h.country).toUpperCase();
+          wrap(`${source} ${r.country.iso3}: ${h.country.category_text}, ${h.country.last_reported}${rowIsDraft(h.country) ? ' – DRAFT / UNVERIFIED' : ''}${hcNote(h.country.notes) ? ' – ' + hcNote(h.country.notes) : ''}`, 6).forEach(push);
+        }
         const ins = h.areas.filter(a => a.inside === true), outs = h.areas.filter(a => a.inside !== true);
-        ins.forEach(a => wrap(`PIN IS INSIDE: ${a.name} – ${a.row.category_text}, ${a.row.last_reported}${a.row.notes ? '. ' + a.row.notes : ''}`, 6).forEach(push));
-        if (outs.length) wrap((h.areas[0].inside === null ? 'No pin – areas not assessed: ' : 'Also reported in (pin outside): ') + outs.map(a => a.name).join('; '), 6).forEach(push);
+        ins.forEach(a => wrap(`PIN IS INSIDE: ${a.name} [${rowSourceLabel(a.row)}] – ${a.row.category_text}, ${a.row.last_reported}${rowIsDraft(a.row) ? ' – DRAFT / UNVERIFIED' : ''}${a.row.notes ? '. ' + a.row.notes : ''}`, 6).forEach(push));
+        if (outs.length) wrap((h.areas[0].inside === null ? 'No pin – areas not assessed: ' : 'Also reported in (pin outside): ') + outs.map(a => `${a.name} [${rowSourceLabel(a.row)}${rowIsDraft(a.row) ? '; DRAFT / UNVERIFIED' : ''}]`).join('; '), 6).forEach(push);
         wrap('Timing: ' + h.win.text, 6).forEach(push);
         if (h.p.reservoir_vector) wrap('Spread: ' + h.p.reservoir_vector, 6).forEach(push);
         if (h.p.season) wrap('Season: ' + h.p.season, 6).forEach(push);
@@ -425,7 +450,7 @@
       if (exps.length) exps.forEach(e => push('    - ' + e)); else push('    (none ticked)');
       if (s.other) wrap('Other / details: ' + s.other, 4).forEach(push);
       r.alerts.forEach(a => {
-        push(`  ALERT${a.stale ? ' (STALE – re-check source)' : ''}: ${a.title}`);
+        push(`  ALERT${a.stale ? ' (STALE – re-check source)' : ''}${rowIsDraft(a) ? ' (DRAFT / UNVERIFIED PARTNER ROW)' : ''}: ${a.title}`);
         wrap(a.detail + ` [checked ${a.date_checked}]`, 4).forEach(push);
       });
       if (!r.country) { push('  Set the country to list exposures.'); push(''); return; }
@@ -535,7 +560,8 @@
     const today = q.today || new Date().toISOString().slice(0, 10);
     const r = analyse(db, { onset: q.onset || '', stops: [stop] }, today).stops[0];
     const c = db.byIso[iso];
-    if (!c) return { error: 'unknown country ' + iso, version: db.version };
+    if (!c) return { error: 'unknown country ' + iso, version: db.version,
+      review_status: { status: 'incomplete', warning: CLINICAL_REVIEW_WARNING } };
     const seen = {};
     r.groups.forEach(g => g.items.forEach(x => {
       const e = seen[x.p.id] || (seen[x.p.id] = { id: x.p.id, name: x.p.name, group: x.p.group, hcid: !!x.p.hcid,
@@ -544,12 +570,20 @@
       if (!x.dep) e.area_not_assessed = false;
     }));
     return {
-      version: db.version, country: { iso3: c.iso3, name: c.name }, pin_areas: stop.areas.map(a => a.name),
+      version: db.version,
+      review_status: { status: 'incomplete', warning: CLINICAL_REVIEW_WARNING },
+      country: { iso3: c.iso3, name: c.name }, pin_areas: stop.areas.map(a => a.name),
       possible: Object.values(seen),
       not_at_this_pin: Array.from(new Set(r.excluded.map(x => x.pathogen))).map(id => ({ id, name: (db.pathogens[id] || {}).name || id })),
-      hcid: r.hcid.map(h => ({ id: h.p.id, name: h.p.name, ukhsa_category: h.country ? h.country.category : '', last_reported: h.country ? h.country.last_reported : '',
-        areas: h.areas.map(a => ({ name: a.name, pin_inside: a.inside })), window: h.win.state })),
-      alerts: r.alerts.map(a => ({ title: a.title, detail: a.detail, pathogen: a.pathogen || '', date_checked: a.date_checked, source_url: a.source_url }))
+      hcid: r.hcid.map(h => ({ id: h.p.id, name: h.p.name,
+        ukhsa_category: h.country && !h.country.feed && /^UKHSA\b/i.test(h.country.source || '') ? h.country.category : '',
+        last_reported: h.country ? h.country.last_reported : '',
+        areas: h.areas.map(a => ({ name: a.name, pin_inside: a.inside, source: rowSourceLabel(a.row), last_reported: a.row.last_reported,
+          feed: !!a.row.feed, feed_label: a.row.feed_label || '', feed_status: a.row.feed_status || '' })), window: h.win.state,
+        feed: hcidHasFeed(h), feed_status: (hcidSourceRows(h).find(row => row.feed) || {}).feed_status || '',
+        source: h.country ? rowSourceLabel(h.country) : '', source_labels: hcidLabels([h]) })), 
+      alerts: r.alerts.map(a => ({ title: a.title, detail: a.detail, pathogen: a.pathogen || '', date_checked: a.date_checked, source_url: a.source_url,
+        feed: !!a.feed, feed_label: a.feed_label || '', feed_status: a.feed_status || '' }))
     };
   }
   // Every country -> exposure -> pathogens (for building a lookup on another site)
@@ -568,8 +602,19 @@
   const FEED_ALIASES = { 'congo (democratic republic)': 'COD', 'democratic republic of the congo': 'COD', 'congo': 'COG', 'united states': 'USA', 'south korea': 'KOR',
     'north korea': 'PRK', 'côte d’ivoire': 'CIV', "côte d'ivoire": 'CIV' };
   
+  // Preserve partner provenance on every feed row. UI and downloaded reports use feed_status
+  // to keep draft/unverified material visibly distinct from local source rows.
+  function tagFeedRows(rows, label, status) {
+    (rows.alerts || []).concat(rows.hcid || []).forEach(row => {
+      row.feed = true;
+      row.feed_label = label || 'Partner feed';
+      row.feed_status = status || '';
+    });
+    return rows;
+  }
+
   // Live outbreak feed (partner API) -> alerts.csv / hcid_risk.csv style rows. See API.md for the expected JSON.
-  function feedRows(db, json, label) {
+  function feedRows(db, json, label, status) {
     let items = Array.isArray(json) ? json : (json.outbreaks || json.items || json.data || []);
     // Outbreak Watch "SNAPSHOT" shape: {asOf, events:[{id,title,hcid,status,start,end,countries[],fig,points[],src:[{u,t}]}]}
     if (!Array.isArray(json) && Array.isArray(json.events)) {
@@ -606,21 +651,21 @@
       if (pid && db.pathogens[pid].hcid && it.hcidFlag !== false && !hcidListed) hcid.push({ country: iso, area: '', hcid: pid, category: 'a', category_text: 'Current outbreak (' + label + ')',
         last_reported: date, show: 'yes', notes: it.title || '', source: label, checked: date });
     });
-    return { alerts, hcid, skipped };
+    return tagFeedRows({ alerts, hcid, skipped }, label, status);
   }
 
   // Outbreak Watch keeps its outbreak list in a SNAPSHOT object inside index.html, between
   // /*OUTBREAKS-START*/ and /*OUTBREAKS-END*/ markers. Extract it and convert as above.
   // Note: this evaluates that marked block as JavaScript, so it trusts the partner page (the same
   // approach as Outbreak Watch's own trip/ow-feed.js). A plain JSON feed avoids this.
-  function feedFromHTML(db, html, label) {
+  function feedFromHTML(db, html, label, status) {
     const a = String(html).indexOf('/*OUTBREAKS-START*/'), b = String(html).indexOf('/*OUTBREAKS-END*/');
     if (a < 0 || b < a) throw new Error('OUTBREAKS block not found in the page');
     const json = new Function(html.slice(a, b) + '\n;return (typeof SNAPSHOT !== "undefined") ? SNAPSHOT : null;')();
     if (!json || !Array.isArray(json.events)) throw new Error('SNAPSHOT with events[] not found in the page');
-    return Object.assign(feedRows(db, json, label), { asOf: json.asOf || '' });
+    return Object.assign(feedRows(db, json, label, status), { asOf: json.asOf || '' });
   }
   
-  return { prevYear, stopLabels, stopDates, fmtMonth, load, query, table, areasAt, feedRows, feedFromHTML, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
+  return { prevYear, stopLabels, stopDates, fmtMonth, load, query, table, areasAt, feedRows, feedFromHTML, tagFeedRows, parseCSV, buildDB, hcidFor, hcNote, rulesFor, excludedFor, ctxFor, relevantExposures, alertsFor, analyse, renderText, timing,
     dayNum, sortStops, links, slug, TIMING_LABEL };
 })());

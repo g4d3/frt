@@ -8,7 +8,13 @@ window.FRT_CONFIG = {
   },
   // Live outbreak feed from the partner (JSON, or their HTML page with a SNAPSHOT block). Adds to alerts.csv / hcid_risk.csv: outbreaks appear in the report
   // (and HCID outbreaks also on the HCID map layer). Leave '' to use the local files only.
-  outbreakFeed: 'https://outbreak-watch.github.io/index.html',   // Outbreak Watch page: the SNAPSHOT block is parsed out of the HTML. A plain JSON feed URL works too (see API.md).
+  // Security: the HTML option executes the partner's marked JavaScript block with new Function.
+  // Use a validated JSON feed instead when one is available. See API.md and SECURITY.md.
+  outbreakFeed: 'https://outbreak-watch.github.io/index.html',
+  // The partner labelled its 21 Dec 2026 snapshot "Draft for colleague feedback, not verified or approved for use".
+  // Keep this status until the partner owner explicitly approves the feed for FRT.
+  outbreakFeedStatus: 'draft-unverified',
+  outbreakFeedWarning: 'DRAFT / UNVERIFIED PARTNER DATA: Outbreak Watch labelled its snapshot as draft for colleague feedback, not verified or approved for use. Confirm every partner alert and HCID row against current UKHSA, NaTHNaC or the original source before relying on it.',
   feedTimeoutMs: 6000,
   // Where 'Report a problem' links go (a new GitHub issue on your repo)
   issuesUrl: 'https://github.com/g4d3/frt/issues/new'

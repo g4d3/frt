@@ -4,6 +4,14 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const isDraftFeedRow = row => !!row && row.feed_status === 'draft-unverified';
+  const isDraftHcid = h => [h.country].concat((h.areas || []).map(a => a.row)).some(isDraftFeedRow);
+  const rowSourceLabel = row => {
+    if (!row) return '';
+    if (row.feed) return row.feed_label || 'Partner feed';
+    const source = String(row.source || '').trim();
+    return source && !/^UKHSA\b/i.test(source) ? source : 'UKHSA';
+  };
   const todayISO = () => new Date().toISOString().slice(0, 10);
 
   // DATA_DIR lets index.html point at a different folder ('' = files at the top level of the site).
@@ -49,6 +57,7 @@
     } catch (e) { console.warn('areas.geojson not loaded', e); raw.areas = []; }
     db = FRT.buildDB(raw);
     await addFeed(raw);
+    renderFeedWarning();
     buildCountryOptions();
     initApps();
     bindGlobal();
@@ -60,6 +69,13 @@
 
   // ---------- live outbreak feed from the partner site (config.js) ----------
   const CFG = window.FRT_CONFIG || {};
+  function renderFeedWarning() {
+    const el = $('#feed-warning'); if (!el) return;
+    const watchVisible = $('#app-watch') && !$('#app-watch').hidden;
+    const show = !watchVisible && !!(db && db.feed && db.feed.ok) && !!CFG.outbreakFeed && CFG.outbreakFeedStatus === 'draft-unverified';
+    el.hidden = !show;
+    if (show) el.textContent = CFG.outbreakFeedWarning || 'DRAFT / UNVERIFIED PARTNER DATA: confirm against current UKHSA, NaTHNaC or original sources.';
+  }
   async function addFeed(raw) {
     const el = $('#feed-status'); const url = CFG.outbreakFeed;
     if (!url) { if (el) el.textContent = 'Outbreaks: local list (alerts.csv)'; return; }
@@ -71,14 +87,22 @@
       const isHTML = /^\s*</.test(text);
       const json = isHTML ? null : JSON.parse(text);
       const rows = typeof CFG.mapFeed === 'function' ? CFG.mapFeed(json || text, db)
-        : isHTML ? FRT.feedFromHTML(db, text, label) : FRT.feedRows(db, json, label);
+        : isHTML ? FRT.feedFromHTML(db, text, label, CFG.outbreakFeedStatus || '') : FRT.feedRows(db, json, label, CFG.outbreakFeedStatus || '');
+      FRT.tagFeedRows(rows, label, CFG.outbreakFeedStatus || '');
       // Feed alerts are fresher than hand-kept alerts.csv: drop a manual row for the same country+pathogen.
       // Hand-kept hcid_risk.csv rows win instead (see engine.js feedRows), so the feed only adds new HCID listings.
       const feedKeys = new Set((rows.alerts || []).filter(a => a.pathogen).map(a => a.where + '|' + a.pathogen));
       raw.alerts = raw.alerts.filter(a => !(a.pathogen && feedKeys.has(a.where + '|' + a.pathogen))).concat(rows.alerts || []);
       raw.hcid = raw.hcid.concat(rows.hcid || []);
       db = FRT.buildDB(raw);
-      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length, updated: (json && (json.updated || json.asOf)) || rows.asOf || '' };      if (el) el.textContent = `Outbreaks: live from ${label}${db.feed.updated ? ' (updated ' + String(db.feed.updated).slice(0, 16).replace('T', ' ') + ')' : ''} + local list`;
+      db.feed = { label, ok: true, n: (rows.alerts || []).length, skipped: (rows.skipped || []).length,
+        updated: (json && (json.updated || json.asOf)) || rows.asOf || '',
+        status: CFG.outbreakFeedStatus || '', warning: CFG.outbreakFeedWarning || '' };
+      if (el) {
+        el.textContent = `Outbreaks: live from ${label}${db.feed.updated ? ' (updated ' + String(db.feed.updated).slice(0, 16).replace('T', ' ') + ')' : ''} + local list` +
+          (db.feed.status === 'draft-unverified' ? ' · DRAFT / UNVERIFIED' : '');
+        el.classList.toggle('warn', db.feed.status === 'draft-unverified');
+      }
     } catch (e) {
       console.warn('outbreak feed failed', e);
       if (el) { el.textContent = `Outbreaks: ${label} feed unavailable – using local list`; el.classList.add('warn'); }
@@ -105,6 +129,7 @@
       if (p.url) { $('#watch-open').href = p.url; $('#watch-open').hidden = false; }
       if (p.url && p.embed !== false && !fr.src) fr.src = p.url + (p.url.includes('?') ? '&' : '?') + 'embed=1';
     } else if (map && map.invalidateSize) setTimeout(() => map.invalidateSize(), 50);
+    renderFeedWarning();
   }
 
   // ---------- "report a problem" -> pre-filled GitHub issue (no patient details) ----------
@@ -296,7 +321,8 @@
     const m = overlay();
     if (m === 'hcid') {
       const names = Array.from(new Set((db.hcidBy[c.iso3] || []).filter(h => h.show)
-        .map(h => (db.pathogens[h.hcid] ? db.pathogens[h.hcid].name.split(' – ')[0].split(' (')[0] : h.hcid) + (h.area ? ' (area)' : ''))));
+        .map(h => (db.pathogens[h.hcid] ? db.pathogens[h.hcid].name.split(' – ')[0].split(' (')[0] : h.hcid) +
+          (h.area ? ' (area)' : '') + (h.feed_status === 'draft-unverified' ? ' [DRAFT / UNVERIFIED]' : ''))));
       return `<b>${esc(label)}</b>` + (names.length ? '<br>' + names.map(esc).join('<br>') : '<br>No HCIDs listed');
     }
     return esc(label);
@@ -362,10 +388,10 @@
       '<div><i style="background:#a466ae;opacity:.6"></i>CDC: chemoprophylaxis, rural areas</div>' +
       '<div><i style="background:#f0a04b;opacity:.6"></i>CDC: mosquito avoidance only</div>' +
       '<small>Where a CDC map exists (34 countries) only its zones are shown, clipped to the country border. Zones traced from CDC maps – verify on NaTHNaC/CDC.</small>',
-hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
+hcid: '<b>HCIDs (local + partner sources)</b>' +
   '<div><i style="background:#7a1f5c;opacity:.5"></i>Country with an HCID listed</div>' +
       '<div><i class="area" style="border-color:#7a1f5c;background:#efdbe7"></i>Named HCID area</div>' +
-      '<small>Where UKHSA lists an HCID – not a risk level. Pick one HCID in the list above the map; hover a country to see all its HCIDs. "All" leaves out avian influenza (listed in most countries; still in the report).</small>',
+      '<small>Listed reports, not a risk level. Partner rows marked DRAFT / UNVERIFIED are not approved for clinical use. Pick one HCID above the map; hover a country for details. "All" leaves out avian influenza (still in the report).</small>',
     areas: '<b>Other mapped risk areas</b>' +
       '<div><i class="area"></i>e.g. valley fever, Lyme, leishmaniasis</div>' +
       '<small>Rough outlines – hover for the name.</small>',
@@ -580,7 +606,12 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
     $('.exp-hint', el).textContent = c ? `· numbers = possible infections ${s.lat != null ? 'at this pin' : 'in ' + c.name} · hover for questions to ask` : '· choose a country first';
     // alerts
     const alerts = c ? FRT.alertsFor(db, s.iso3, todayISO()) : [];
-    $('.alerts', el).innerHTML = alerts.map(a => `<div class="alert${a.stale ? ' stale' : a.pathogen ? '' : ' info'}"><strong>${a.stale ? 'STALE – re-check: ' : a.pathogen ? 'Alert: ' : 'Note: '}${esc(a.title)}</strong><br>${esc(a.detail)} <a href="${esc(a.source_url)}" target="_blank" rel="noopener">source</a> <small>(checked ${esc(a.date_checked)})</small></div>`).join('');
+    $('.alerts', el).innerHTML = alerts.map(a => {
+      const draft = a.feed_status === 'draft-unverified';
+      const cls = `${a.stale ? ' stale' : ''}${draft ? ' draft' : !a.stale && !a.pathogen ? ' info' : ''}`;
+      const prefix = `${a.stale ? 'STALE – re-check: ' : ''}${draft ? 'DRAFT / UNVERIFIED: ' : ''}${a.pathogen ? 'Alert: ' : 'Note: '}`;
+      return `<div class="alert${cls}"><strong>${prefix}${esc(a.title)}</strong><br>${esc(a.detail)} <a href="${esc(a.source_url)}" target="_blank" rel="noopener">source</a> <small>(checked ${esc(a.date_checked)})</small>${draft ? '<br><b>Partner row: not verified or approved for clinical use. Confirm against the original source.</b>' : ''}</div>`;
+    }).join('');
     renderPreview(el, s);
   }
 
@@ -598,11 +629,15 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
       const exNames = Array.from(new Set(res.excluded.map(x => db.pathogens[x.pathogen].name)));
       const ex = exNames.length ? `<div class="excl"><b>Not at this pin</b> (other parts of ${esc(c.name)}): ${exNames.map(esc).join(', ')}</div>` : '';
       const shortLab = id => { const e = db.expById[id] || {}; return e.short || e.label || id; };
-      const hc = res.hcid.length ? `<div class="hcidbox"><div class="pv-head">HCIDs listed for ${esc(c.name)} <small>(UKHSA + current outbreaks; listed, not a risk estimate)</small></div><ul>${res.hcid.map(h => {
-        const cat = h.country ? `${esc(h.country.category_text)}, ${esc(h.country.last_reported)}` : '';
-        const inArea = h.areas.filter(a => a.inside === true).map(a => `<div class="hc-area">Pin is inside: ${esc(a.name)}</div>`).join('');
-        const outArea = h.areas.length && !h.areas.some(a => a.inside === true) ? `<div class="hc-area muted">${h.areas[0].inside === null ? 'No pin – areas' : 'Pin outside areas'}: ${h.areas.map(a => esc(a.name)).join('; ')}</div>` : '';
-        return `<li class="hc-${h.win.state}"><b>${esc(h.p.name)}</b>${h.p.hcid_group ? ` <small>[${esc(h.p.hcid_group)}]</small>` : ''}<div>${cat}</div>${inArea}${outArea}
+      const hcDraft = res.hcid.some(isDraftHcid);
+      const hc = res.hcid.length ? `<div class="hcidbox">${hcDraft ? '<div class="feed-draft"><b>DRAFT / UNVERIFIED PARTNER ROWS:</b> not verified or approved for clinical use. Confirm against current UKHSA, NaTHNaC or original sources.</div>' : ''}<div class="pv-head">HCIDs listed for ${esc(c.name)} <small>(local and partner reports; listed, not a risk estimate)</small></div><ul>${res.hcid.map(h => {
+        const draft = isDraftHcid(h);
+        const source = h.country ? esc(rowSourceLabel(h.country)) + ': ' : '';
+        const cat = h.country ? `${source}${esc(h.country.category_text)}, ${esc(h.country.last_reported)}` : '';
+        const areaLabel = a => `${esc(a.name)} [${esc(rowSourceLabel(a.row))}]`;
+        const inArea = h.areas.filter(a => a.inside === true).map(a => `<div class="hc-area">Pin is inside: ${areaLabel(a)}</div>`).join('');
+        const outArea = h.areas.length && !h.areas.some(a => a.inside === true) ? `<div class="hc-area muted">${h.areas[0].inside === null ? 'No pin – areas' : 'Pin outside areas'}: ${h.areas.map(areaLabel).join('; ')}</div>` : '';
+        return `<li class="hc-${h.win.state}${draft ? ' draft' : ''}"><b>${esc(h.p.name)}</b>${h.p.hcid_group ? ` <small>[${esc(h.p.hcid_group)}]</small>` : ''}${draft ? ' <span class="draft-label">DRAFT / UNVERIFIED</span>' : ''}<div>${cat}</div>${inArea}${outArea}
           <div class="hc-win">${esc(h.win.text)}</div>
           <div class="muted">${h.ticked.length ? '<b>Recorded:</b> ' + h.ticked.map(x => esc(shortLab(x))).join(', ') + ' · ' : ''}Ask about: ${h.ask.map(x => esc(shortLab(x))).join(', ')}</div>
           ${h.p.reservoir_vector ? `<div class="muted">Spread: ${esc(h.p.reservoir_vector)}</div>` : ''}</li>`;
@@ -850,9 +885,9 @@ hcid: '<b>HCIDs (UKHSA + current outbreaks)</b>' +
     const issue = `<p><a class="report-issue" href="${esc(issueUrl(c))}" target="_blank" rel="noopener">Report a problem with ${esc(c.name)} data</a></p>`;
     const rows = [];
     db.exposures.forEach(e => FRT.rulesFor(db, iso, e.id).forEach(r => rows.push([e.label, db.pathogens[r.pathogen].name + (r.dep ? ' (parts of country only)' : ''), db.pathogens[r.pathogen].incubation_text, r.note, r.where, r.source])));
-    (db.hcidBy[iso] || []).forEach(h => rows.unshift(['HCID (UKHSA)' + (h.show ? '' : ' – hidden'), db.pathogens[h.hcid].name, db.pathogens[h.hcid].incubation_text,
+    (db.hcidBy[iso] || []).forEach(h => rows.unshift([`HCID (${rowSourceLabel(h)})${isDraftFeedRow(h) ? ' – DRAFT / UNVERIFIED' : ''}${h.show ? '' : ' – hidden'}`, db.pathogens[h.hcid].name, db.pathogens[h.hcid].incubation_text,
       `${h.category_text}, ${h.last_reported}${h.notes ? ' – ' + h.notes : ''}`, h.area ? 'area: ' + h.area : 'country', h.source]));
-    FRT.alertsFor(db, iso, todayISO()).forEach(a => rows.unshift(['ALERT', a.pathogen ? db.pathogens[a.pathogen].name : '', '', a.title, a.where, a.source_url]));
+    FRT.alertsFor(db, iso, todayISO()).forEach(a => rows.unshift([`ALERT${isDraftFeedRow(a) ? ' (DRAFT / UNVERIFIED PARTNER)' : ''}`, a.pathogen ? db.pathogens[a.pathogen].name : '', '', a.title, a.where, a.source_url]));
     $('#data-table').innerHTML = issue + `<p class="muted">${esc(c.name)} · region <code>${esc(c.region)}</code> · subregion <code>${esc(c.subregion)}</code> · tags <code>${esc(c.tags.join('; ') || 'none')}</code>${c.areaTags.length ? ` · limited to mapped areas: <code>${esc(c.areaTags.join('; '))}</code>` : ''}</p>
       ${c.areaTags.length ? `<p class="muted">Mapped areas: ${db.areas.filter(a => (!a.countries.length || a.countries.includes(c.iso3)) && a.tags.some(t => c.areaTags.includes(t))).map(a => esc(a.name)).join(' · ')}</p>` : ''}
       <div class="scroll"><table><thead><tr><th>Exposure</th><th>Pathogen</th><th>Incubation</th><th>Note</th><th>Matched by (where)</th><th>Source</th></tr></thead>
