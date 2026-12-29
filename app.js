@@ -542,11 +542,42 @@ hcid: '<b>HCIDs (local + partner sources)</b>' +
     };
     f.addEventListener('change', upd);
     f.addEventListener('input', e => { if (e.target.dataset.pf === 'place') { s.place = e.target.value; updateReport(); syncMarkers(FRT.sortStops(state.stops)); } });
-    f.addEventListener('submit', e => { e.preventDefault(); m.closePopup(); });
-    $('[data-pf-del]', f).addEventListener('click', () => { m.closePopup(); state.stops = state.stops.filter(x => x !== s); renderAll(); });
-    if (m.unbindPopup) m.unbindPopup();
-    m.bindPopup(f, { className: 'pinpop', minWidth: 240, maxWidth: 280, autoClose: true, closeOnClick: false, autoPanPadding: [20, 20] }).openPopup();
+    f.addEventListener('submit', e => { e.preventDefault(); closePinForm(s); });
+    $('[data-pf-del]', f).addEventListener('click', () => { closePinForm(s); state.stops = state.stops.filter(x => x !== s); renderAll(); });
+    if (!isNarrow() || !openSheet(s, f)) {   // narrow screen: the form opens as a bottom sheet instead of a map popup
+      if (m.unbindPopup) m.unbindPopup();
+      m.bindPopup(f, { className: 'pinpop', minWidth: 240, maxWidth: 280, autoClose: true, closeOnClick: false, autoPanPadding: [20, 20] }).openPopup();
+    }
     setTimeout(() => { const t = $(!s.iso3 ? '[data-pf="iso3"]' : s.previous ? '[data-pf="prevYear"]' : (s.arrive ? '[data-pf="depart"]' : '[data-pf="arrive"]'), f); if (t) t.focus({ preventScroll: true }); }, 50);
+  }
+
+  // ---------- pin form as a bottom sheet on narrow screens: the map stays visible and usable above it ----------
+  // NARROW matches the layout breakpoint in style.css ("map on top, panels below").
+  const NARROW = window.matchMedia('(max-width:1100px),(orientation:portrait)');
+  const isNarrow = () => NARROW.matches;
+  let sheetStop = null;   // the stop whose form is in the sheet (null = popup mode or closed)
+  function openSheet(s, f) {
+    const sheet = $('#pin-sheet'); if (!sheet) return false;
+    sheetStop = s;
+    sheet.innerHTML = '';
+    sheet.appendChild(f);
+    sheet.hidden = false;
+    const scrim = $('#pin-sheet-backdrop'); if (scrim) scrim.hidden = false;
+    if (map) {   // keep the pin in view above the sheet
+      map.setView([s.lat, s.lng], Math.max(map.getZoom(), 5));
+      map.panBy([0, Math.min(Math.round((sheet.offsetHeight || 160) / 2), 120)], { animate: false });
+    }
+    return true;
+  }
+  function hideSheet() {
+    const sheet = $('#pin-sheet'); if (sheet) { sheet.hidden = true; sheet.innerHTML = ''; }
+    const scrim = $('#pin-sheet-backdrop'); if (scrim) scrim.hidden = true;
+    sheetStop = null;
+  }
+  function closePinForm(s) {
+    if (sheetStop === s) hideSheet();
+    const m = s ? markers[s.id] : null;
+    if (m && m.closePopup) m.closePopup();
   }
   function stopById(id) { return state.stops.find(s => s.id === +id); }
 
@@ -666,7 +697,8 @@ hcid: '<b>HCIDs (local + partner sources)</b>' +
           if (!s.manualCountry) s.iso3 = detect(s.lat, s.lng);
           renderAll();
         });
-        m.on('click', () => { openPinForm(s); const c = $(`.stop[data-id="${s.id}"]`); if (c) { showTab('trip'); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } });
+        m.on('click', () => { openPinForm(s); if (sheetStop) return;   // the bottom sheet is open: do not scroll away from it
+          const c = $(`.stop[data-id="${s.id}"]`); if (c) { showTab('trip'); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } });
         markers[s.id] = m;
       } else { markers[s.id].setIcon(icon); markers[s.id].setLatLng([s.lat, s.lng]); }
       const c = db.byIso[s.iso3];
@@ -720,7 +752,7 @@ hcid: '<b>HCIDs (local + partner sources)</b>' +
     $('#clear').addEventListener('click', () => {
       if (!state.stops.length && !state.onset) return;
       const b = $('#clear');
-      if (b.dataset.confirm) { state.stops = []; state.onset = state.returned = state.notes = '';
+      if (b.dataset.confirm) { hideSheet(); state.stops = []; state.onset = state.returned = state.notes = '';
         ['#onset', '#returned', '#notes'].forEach(s => { $(s).value = ''; }); delete b.dataset.confirm; b.textContent = 'Clear all'; renderAll(); }
       else { b.dataset.confirm = '1'; b.textContent = 'Click again to clear'; setTimeout(() => { delete b.dataset.confirm; b.textContent = 'Clear all'; }, 3000); }
     });
@@ -745,6 +777,10 @@ hcid: '<b>HCIDs (local + partner sources)</b>' +
     setSpecialist(false);
     $('#data-country').addEventListener('change', renderDataTable);
     $('#export-expanded').addEventListener('click', exportExpanded);
+    // bottom sheet (narrow screens): tap the scrim or press Escape to close it; rotate back to wide = drop it
+    const scrim = $('#pin-sheet-backdrop'); if (scrim) scrim.addEventListener('click', hideSheet);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetStop) hideSheet(); });
+    if (NARROW.addEventListener) NARROW.addEventListener('change', () => { if (!NARROW.matches) hideSheet(); });
   }
   function refreshPreview(card, s) { renderPreview(card, s); }
   function showTab(name) {
