@@ -34,9 +34,8 @@
   </nav>
 </header>
 <div id="currency-warning" class="feed-warning" role="alert">
-  <strong>Educational tool only: clinical review is incomplete.</strong> 
+  This is an educational tool. Do not include patient identifiable information. The outbreak and health alerts are derived from the partner website OutbreakWatch.
 </div>
-<div id="feed-warning" class="feed-warning" role="alert" hidden></div>
 
 <main class="layout">
   <section class="mapwrap" aria-label="Map">
@@ -158,6 +157,8 @@
 
       <h2>Change log</h2>
       <ul class="changelog">
+        <li><b>29 Dec 2026</b> - On narrow screens the pin form opens as a fixed bottom sheet instead of a map popup; the map and the pin stay visible above it.</li>
+        <li><b>29 Dec 2026</b> - Site warnings consolidated into a single notice: educational tool; do not include patient identifiable information; outbreak and health alerts are derived from the partner website Outbreak Watch. The watch-tab warning, trip privacy notice and draft-feed banner were removed from the page; DRAFT / UNVERIFIED labels remain on stop cards, the Data tab and downloaded reports.</li>
         <li><b>24 Dec 2026</b> - Public currency audit: rebuilt the obsolete downloadable ZIP, corrected the API table count and verification metadata, and added site, report and API warnings for incomplete clinical review. The Ebola alert and Nipah Telangana coverage are flagged for clinical re-review; clinical CSV and geometry files remain unchanged in this documentation release.</li>
         <li><b>24 Dec 2026</b> - Governance and metadata update: draft partner rows are labelled in the interface and downloaded reports; local Expert and ECDC HCID sources are no longer relabelled as UKHSA; privacy wording now describes network requests and partner localStorage; README, API and review documentation were reconciled with the flat site layout; helper scripts moved to <code>scripts/</code>. Clinical review remains incomplete and the HCID re-review is pending.</li>
         <li><b>24 Dec 2026</b> - Crimea now registers to Ukraine under the project policy, and an otherwise unmatched pin within 5 km of a generalized coastline snaps to the nearest country. Normal polygon matches still take precedence; near-shore sea or lake pins can therefore be approximate.</li>
