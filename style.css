@@ -262,3 +262,14 @@ body.specialist .gate-note{display:none}
 
 /* country is detected from the pin; no dropdown in the popup */
 .pinform .pf-head select{display:none}
+
+/* pin form as a fixed bottom sheet on narrow screens: the map stays visible above it */
+#pin-sheet-backdrop{position:fixed;inset:0;background:rgba(20,22,26,.3);z-index:1980}
+#pin-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1990;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:8px 14px calc(10px + env(safe-area-inset-bottom));max-width:560px;max-height:70vh;overflow:auto;margin:0 auto}
+#pin-sheet:not([hidden]){animation:sheet-up .18s ease-out}
+#pin-sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+@keyframes sheet-up{from{transform:translateY(24px)}to{transform:none}}
+#pin-sheet .pinform{font-size:15px}
+#pin-sheet .pinform select,#pin-sheet .pinform input{min-height:44px}
+#pin-sheet .pinform .pf-btns button{font-size:14px;min-height:42px;padding:6px 12px}
+@media (prefers-reduced-motion:reduce){#pin-sheet{animation:none}}
